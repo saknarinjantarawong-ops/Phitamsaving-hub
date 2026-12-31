@@ -394,10 +394,15 @@ begin
 end;
 $$;
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_auth_user();
+do $$
+begin
+  drop trigger if exists on_auth_user_created on auth.users;
+  create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_auth_user();
+exception when others then
+  raise notice 'Skipped auth.users trigger: %', sqlerrm;
+end $$;
 
 -- ----------------------------------------------------------------------------
 -- 5. NO HARD DELETE TRIGGERS ON FINANCIAL TABLES
@@ -1478,18 +1483,118 @@ drop policy if exists "audit_select_exec" on public.audit_logs;
 create policy "audit_select_exec" on public.audit_logs for select to authenticated
   using (public.has_any_role(array['dev_manager','president','accountant']::public.app_role[]));
 
+
 -- ----------------------------------------------------------------------------
--- 11. STORAGE BUCKET FOR PROFILE AVATARS
+-- 11. STORAGE BUCKET FOR PROFILE AVATARS (Exception-safe)
 -- ----------------------------------------------------------------------------
-insert into storage.buckets (id, name, public)
-values ('avatars', 'avatars', true)
+do $$
+begin
+  insert into storage.buckets (id, name, public)
+  values ('avatars', 'avatars', true)
+  on conflict (id) do nothing;
+
+  drop policy if exists "avatars_public_read" on storage.objects;
+  create policy "avatars_public_read" on storage.objects for select using (bucket_id = 'avatars');
+  drop policy if exists "avatars_auth_upload" on storage.objects;
+  create policy "avatars_auth_upload" on storage.objects for insert to authenticated
+    with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+  drop policy if exists "avatars_auth_update" on storage.objects;
+  create policy "avatars_auth_update" on storage.objects for update to authenticated
+    using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+exception when others then
+  raise notice 'Skipped storage bucket setup: %', sqlerrm;
+end $$;
+
+-- ----------------------------------------------------------------------------
+-- 12. EXPLICIT GRANTS, FALLBACK ROLE/PROFILE RPCS & SCHEMA CACHE RELOAD
+-- ----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant usage, select on sequences to authenticated;
+alter default privileges in schema public grant execute on functions to authenticated;
+
+create or replace function public.get_my_roles()
+returns setof public.app_role
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select role from public.user_roles where user_id = auth.uid();
+$$;
+
+revoke all on function public.get_my_roles() from public, anon;
+grant execute on function public.get_my_roles() to authenticated;
+
+create or replace function public.get_my_profile()
+returns setof public.profiles
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select * from public.profiles where id = auth.uid() limit 1;
+$$;
+
+revoke all on function public.get_my_profile() from public, anon;
+grant execute on function public.get_my_profile() to authenticated;
+
+create or replace function public.whoami()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object(
+    'uid', auth.uid(),
+    'db_role', auth.role(),
+    'email', (select email from auth.users where id = auth.uid()),
+    'roles', coalesce((select jsonb_agg(role) from public.user_roles where user_id = auth.uid()), '[]'::jsonb)
+  );
+$$;
+
+revoke all on function public.whoami() from public, anon;
+grant execute on function public.whoami() to authenticated;
+
+-- Ensure seed rows exist
+insert into public.loan_types (code, name_th, interest_rate_percent, required_role) values
+  ('general',       'เงินกู้สามัญ',            1.000, 'loan_general'),
+  ('emergency',     'เงินกู้ฉุกเฉิน',          1.200, 'loan_emergency'),
+  ('rubber_durian', 'เงินกู้ไม้ยางพารา-ทุเรียน', 1.000, 'loan_rubber_durian')
+on conflict (code) do nothing;
+
+insert into public.system_settings (key, value, description) values
+  ('group_name', '"กลุ่มออมทรัพย์เพื่อการผลิต บ้านพิตำ"', 'ชื่อกลุ่มออมทรัพย์'),
+  ('share_unit_baht', '10', 'มูลค่าหุ้นละกี่บาท (10 บาท = 1 หุ้น)'),
+  ('cremation_fee_per_death', '50', 'ค่าสวัสดิการฌาปนกิจต่อศพ (บาท)'),
+  ('interest_rounding', '"ceil"', 'วิธีปัดเศษดอกเบี้ย: ปัดขึ้นเป็นบาทเต็ม'),
+  ('contract_prefix', '"LN"', 'คำนำหน้าเลขที่สัญญา')
+on conflict (key) do nothing;
+
+-- Sync any missing profile rows for existing Auth users
+insert into public.profiles (id, email, full_name)
+select
+  u.id,
+  coalesce(u.email, ''),
+  coalesce(nullif(u.raw_user_meta_data->>'full_name', ''), split_part(coalesce(u.email, 'admin'), '@', 1))
+from auth.users u
 on conflict (id) do nothing;
 
-drop policy if exists "avatars_public_read" on storage.objects;
-create policy "avatars_public_read" on storage.objects for select using (bucket_id = 'avatars');
-drop policy if exists "avatars_auth_upload" on storage.objects;
-create policy "avatars_auth_upload" on storage.objects for insert to authenticated
-  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
-drop policy if exists "avatars_auth_update" on storage.objects;
-create policy "avatars_auth_update" on storage.objects for update to authenticated
-  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+-- Bootstrap initial dev_manager if none exists yet
+do $$
+begin
+  if not exists (select 1 from public.user_roles where role = 'dev_manager') then
+    insert into public.user_roles (user_id, role)
+    select id, 'dev_manager'::public.app_role
+    from auth.users
+    order by created_at asc
+    limit 1
+    on conflict do nothing;
+  end if;
+end $$;
+
+notify pgrst, 'reload schema';

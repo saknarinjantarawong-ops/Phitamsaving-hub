@@ -24,6 +24,8 @@ export function StaffDashboard() {
     user,
     profile,
     roles,
+    schemaMissing,
+    schemaIncomplete,
     refreshingRoles,
     refreshUserData,
     activeBusinessDay,
@@ -95,7 +97,7 @@ export function StaffDashboard() {
         }
       />
 
-      {roles.length === 0 && (
+      {roles.length === 0 && !schemaIncomplete && !schemaMissing && (
         <Alert variant="info" title="ยังไม่พบบทบาทในเซสชันนี้">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>

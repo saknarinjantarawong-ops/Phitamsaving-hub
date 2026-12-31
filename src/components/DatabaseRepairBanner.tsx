@@ -1,0 +1,186 @@
+import { useEffect, useRef, useState } from 'react'
+import { CheckCircle2, Copy, Database, ExternalLink, RotateCw, ChevronDown, ChevronUp } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
+import { Button, Card } from './ui'
+
+const SUPABASE_SQL_EDITOR_URL =
+  'https://supabase.com/dashboard/project/cyzvtjbcmiamjhhczofr/sql/new'
+
+export function DatabaseRepairBanner() {
+  const { schemaMissing, schemaIncomplete, refreshingRoles, refreshUserData, user } = useAuth()
+  const [sqlText, setSqlText] = useState<string>('')
+  const [loadingSql, setLoadingSql] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState(false)
+  const [showRawBox, setShowRawBox] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+
+  const shouldShow = schemaMissing || schemaIncomplete
+  const targetFile = schemaMissing ? '0001_init_schema.sql' : '0002_role_fix.sql'
+
+  useEffect(() => {
+    if (!shouldShow) return
+    let cancelled = false
+    setLoadingSql(true)
+    fetch(`${import.meta.env.BASE_URL}${targetFile}?v=${Date.now()}`)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((txt) => {
+        if (!cancelled) {
+          setSqlText(txt)
+          setLoadingSql(false)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoadingSql(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [shouldShow, targetFile])
+
+  if (!shouldShow) return null
+
+  const fallbackCopy = (text: string) => {
+    try {
+      const el = document.createElement('textarea')
+      el.value = text
+      el.setAttribute('readonly', '')
+      el.style.position = 'fixed'
+      el.style.top = '-9999px'
+      document.body.appendChild(el)
+      el.focus()
+      el.select()
+      el.setSelectionRange(0, text.length)
+      const ok = document.execCommand('copy')
+      document.body.removeChild(el)
+      return ok
+    } catch {
+      return false
+    }
+  }
+
+  const handleCopy = async () => {
+    if (!sqlText) return
+    setCopyError(false)
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(sqlText)
+        setCopied(true)
+        return
+      }
+    } catch {
+      // Fall through to execCommand fallback
+    }
+    if (fallbackCopy(sqlText)) {
+      setCopied(true)
+    } else {
+      setCopyError(true)
+      setShowRawBox(true)
+    }
+  }
+
+  return (
+    <Card className="mb-5 overflow-hidden border-2 border-[#A16207] bg-white shadow-md">
+      <div className="bg-gradient-to-r from-[#0F172A] to-[#1E3A8A] px-4 py-3.5 text-white sm:px-5">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
+            <Database className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">
+              พบสาเหตุที่บทบาท DevManager ยังไม่แสดง
+            </p>
+            <h2 className="mt-0.5 text-base font-bold leading-snug sm:text-lg">
+              ชุดคำสั่ง SQL ตอนติดตั้งครั้งแรกถูกตัดครึ่งบนมือถือ
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4 p-4 sm:p-5">
+        <p className="text-sm leading-relaxed text-[#334155]">
+          ฐานข้อมูลมีตารางและสิทธิ์ของ <strong>{user?.email || 'บัญชีคุณ'}</strong> แล้ว
+          แต่ขาดส่วนท้ายของไฟล์ (<strong>RLS Policies, Views และฟังก์ชันระบบ</strong>) ทำให้หน้าเว็บถูกบล็อกการอ่านบทบาท{' '}
+          <strong>กรุณากด 3 ปุ่มด้านล่างตามลำดับ (ใช้เวลาไม่เกิน 30 วินาที):</strong>
+        </p>
+
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          <Button
+            variant={copied ? 'secondary' : 'gold'}
+            onClick={handleCopy}
+            disabled={loadingSql || !sqlText}
+            className="w-full justify-center py-3 text-sm font-semibold"
+          >
+            {copied ? (
+              <>
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                คัดลอกครบ 100% แล้ว!
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                {loadingSql ? 'กำลังเตรียมโค้ด...' : '1. คัดลอก SQL ซ่อมระบบ'}
+              </>
+            )}
+          </Button>
+
+          <a
+            href={SUPABASE_SQL_EDITOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1E3A8A]"
+          >
+            <ExternalLink className="h-4 w-4 text-amber-300" />
+            2. เปิด SQL Editor (วาง + Run)
+          </a>
+
+          <Button
+            variant="primary"
+            onClick={refreshUserData}
+            disabled={refreshingRoles}
+            className="w-full justify-center py-3 text-sm font-semibold"
+          >
+            <RotateCw className={`h-4 w-4 ${refreshingRoles ? 'animate-spin' : ''}`} />
+            {refreshingRoles ? 'กำลังตรวจสอบ...' : '3. รันแล้ว กดรับสิทธิ์'}
+          </Button>
+        </div>
+
+        {copied && (
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+            คัดลอกโค้ดครบสมบูรณ์แล้ว ({sqlText.length.toLocaleString()} ตัวอักษร ไม่โดนตัดครึ่ง) — กดปุ่ม{' '}
+            <strong>"2. เปิด SQL Editor"</strong> แล้วกดค้างในช่องว่างเลือก <strong>วาง (Paste)</strong> จากนั้นกดปุ่มสีเขียว{' '}
+            <strong>Run</strong> ได้เลยครับ
+          </div>
+        )}
+
+        {copyError && (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+            เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติ กรุณาแตะในกล่องโค้ดด้านล่างแล้วกด <strong>เลือกทั้งหมด → คัดลอก</strong>
+          </div>
+        )}
+
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowRawBox((v) => !v)}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#1E3A8A] underline-offset-2 hover:underline"
+          >
+            {showRawBox ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            {showRawBox ? 'ซ่อนกล่องโค้ด SQL' : 'หากกดปุ่มคัดลอกไม่ได้ แตะที่นี่เพื่อเปิดกล่องโค้ด'}
+          </button>
+
+          {showRawBox && (
+            <textarea
+              ref={textareaRef}
+              readOnly
+              value={sqlText}
+              onFocus={(e) => e.currentTarget.select()}
+              rows={6}
+              className="mt-2 w-full rounded-lg border border-slate-300 bg-slate-900 p-2.5 font-mono text-[11px] text-emerald-300"
+            />
+          )}
+        </div>
+      </div>
+    </Card>
+  )
+}

@@ -20,6 +20,7 @@ interface AuthContextValue {
   loading: boolean
   refreshingRoles: boolean
   schemaMissing: boolean
+  schemaIncomplete: boolean
   authDataError: string | null
   activeBusinessDay: BusinessDay | null
   /** Pre-indexed map of member_no -> active contracts assigned to this officer (built right after login) */
@@ -52,6 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [refreshingRoles, setRefreshingRoles] = useState(false)
   const [schemaMissing, setSchemaMissing] = useState(false)
+  const [schemaIncomplete, setSchemaIncomplete] = useState(false)
   const [authDataError, setAuthDataError] = useState<string | null>(null)
   const [activeBusinessDay, setActiveBusinessDay] = useState<BusinessDay | null>(null)
   const [myContractIndexByMemberNo, setMyContractIndexByMemberNo] = useState<
@@ -161,6 +163,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfile(null)
         rolesRef.current = []
         setRoles((prev) => (prev.length === 0 ? prev : []))
+        setSchemaIncomplete(false)
         setAuthDataError(null)
         setActiveBusinessDay(null)
         setMyContractIndexByMemberNo((prev) => (prev.size === 0 ? prev : new Map()))
@@ -169,9 +172,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
-      const [profRes, roleRes] = await Promise.all([
+      const [profRes, roleRes, rpcRolesRes, rpcProfRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
         supabase.from('user_roles').select('role').eq('user_id', authUser.id),
+        supabase.rpc('get_my_roles'),
+        supabase.rpc('get_my_profile'),
       ])
 
       const isMissingTable = (err: { code?: string; message?: string } | null) =>
@@ -179,6 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (isMissingTable(profRes.error) || isMissingTable(roleRes.error)) {
         setSchemaMissing(true)
+        setSchemaIncomplete(true)
         setAuthDataError(null)
         setLoading(false)
         return
@@ -186,20 +192,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setSchemaMissing(false)
 
+      const isMissingFn = (err: { code?: string; message?: string } | null) =>
+        Boolean(
+          err &&
+            (err.code === 'PGRST202' ||
+              err.code === '42883' ||
+              err.message?.includes('Could not find the function'))
+        )
+
+      const missingRepairRpc = isMissingFn(rpcRolesRes.error)
+      setSchemaIncomplete(missingRepairRpc)
+
       const errors: string[] = []
       if (profRes.error) errors.push(`[profiles] ${profRes.error.message}`)
       if (roleRes.error) errors.push(`[user_roles] ${roleRes.error.message}`)
+      if (rpcRolesRes.error && !missingRepairRpc) {
+        errors.push(`[get_my_roles] ${rpcRolesRes.error.message}`)
+      }
       setAuthDataError(errors.length > 0 ? errors.join(' | ') : null)
 
-      if (!profRes.error) {
-        setProfile((profRes.data as Profile | null) ?? null)
+      const directProfile = !profRes.error ? ((profRes.data as Profile | null) ?? null) : null
+      const fallbackProfile =
+        !rpcProfRes.error && Array.isArray(rpcProfRes.data) && rpcProfRes.data.length > 0
+          ? (rpcProfRes.data[0] as Profile)
+          : null
+
+      if (directProfile || fallbackProfile || !profRes.error) {
+        setProfile(directProfile ?? fallbackProfile)
       }
 
-      const userRoles = roleRes.error
-        ? rolesRef.current
-        : ((roleRes.data ?? []) as { role: AppRole }[]).map((r) => r.role)
+      const tableRoles = !roleRes.error
+        ? ((roleRes.data ?? []) as { role: AppRole }[]).map((r) => r.role)
+        : []
+      const fnRoles =
+        !rpcRolesRes.error && Array.isArray(rpcRolesRes.data)
+          ? (rpcRolesRes.data as AppRole[])
+          : []
+      const mergedRoles = Array.from(new Set<AppRole>([...tableRoles, ...fnRoles]))
 
-      if (!roleRes.error) {
+      const userRoles =
+        roleRes.error && rpcRolesRes.error ? rolesRef.current : mergedRoles
+
+      if (!roleRes.error || !rpcRolesRes.error) {
         rolesRef.current = userRoles
         setRoles(userRoles)
       }
@@ -307,6 +341,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       refreshingRoles,
       schemaMissing,
+      schemaIncomplete,
       authDataError,
       activeBusinessDay,
       myContractIndexByMemberNo,
@@ -335,6 +370,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       refreshingRoles,
       schemaMissing,
+      schemaIncomplete,
       authDataError,
       activeBusinessDay,
       myContractIndexByMemberNo,

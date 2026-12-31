@@ -21,6 +21,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { ROLE_LABELS } from '../types/database'
 import { formatPeriodLabel } from '../lib/format'
 import { Alert, Badge, Button } from './ui'
+import { DatabaseRepairBanner } from './DatabaseRepairBanner'
 
 interface NavItem {
   to: string
@@ -329,6 +330,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="min-h-screen pb-20 lg:pb-8 lg:pl-64">
         <div className="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6">
+          <DatabaseRepairBanner />
           {authDataError && (
             <Alert variant="error" title="โหลดข้อมูลสิทธิ์ไม่สำเร็จ" className="mb-4">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
