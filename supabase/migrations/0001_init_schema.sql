@@ -1344,8 +1344,15 @@ create policy "profiles_update_self_or_dev" on public.profiles for update to aut
 drop policy if exists "user_roles_select_auth" on public.user_roles;
 create policy "user_roles_select_auth" on public.user_roles for select to authenticated using (true);
 drop policy if exists "user_roles_manage_dev" on public.user_roles;
-create policy "user_roles_manage_dev" on public.user_roles for all to authenticated
+drop policy if exists "user_roles_insert_dev" on public.user_roles;
+create policy "user_roles_insert_dev" on public.user_roles for insert to authenticated
+  with check (public.is_dev_manager());
+drop policy if exists "user_roles_update_dev" on public.user_roles;
+create policy "user_roles_update_dev" on public.user_roles for update to authenticated
   using (public.is_dev_manager()) with check (public.is_dev_manager());
+drop policy if exists "user_roles_delete_dev" on public.user_roles;
+create policy "user_roles_delete_dev" on public.user_roles for delete to authenticated
+  using (public.is_dev_manager());
 
 -- loan_types & system_settings
 drop policy if exists "loan_types_select_auth" on public.loan_types;

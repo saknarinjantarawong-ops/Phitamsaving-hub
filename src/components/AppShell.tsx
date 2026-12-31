@@ -20,7 +20,7 @@ import {
 import { useAuth } from '../contexts/AuthContext'
 import { ROLE_LABELS } from '../types/database'
 import { formatPeriodLabel } from '../lib/format'
-import { Badge } from './ui'
+import { Alert, Badge, Button } from './ui'
 
 interface NavItem {
   to: string
@@ -32,8 +32,12 @@ interface NavItem {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const {
+    user,
     profile,
     roles,
+    authDataError,
+    refreshingRoles,
+    refreshUserData,
     activeBusinessDay,
     isExecutive,
     isDevManager,
@@ -129,8 +133,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   )
 
   const visibleItems = navItems.filter((n) => n.visible)
-  const mobileBottomItems = visibleItems.slice(0, 4)
+  const devManagerNavItem = visibleItems.find((n) => n.to === '/devmanager')
+  const mobileBottomItems =
+    isDevManager && devManagerNavItem
+      ? [...visibleItems.filter((n) => n.to !== '/devmanager').slice(0, 3), devManagerNavItem]
+      : visibleItems.slice(0, 4)
 
+  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'ผู้ใช้'
+  const avatarInitial = (displayName || 'U').slice(0, 1).toUpperCase()
   const roleSummary =
     roles.length > 0 ? roles.map((r) => ROLE_LABELS[r]).join(' • ') : 'รอการกำหนดบทบาท'
 
@@ -193,17 +203,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {profile?.avatar_url ? (
               <img
                 src={profile.avatar_url}
-                alt={profile.full_name}
+                alt={displayName}
                 className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-amber-400/50"
               />
             ) : (
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E3A8A] text-xs font-bold text-amber-300">
-                {(profile?.full_name || 'U').slice(0, 1)}
+                {avatarInitial}
               </div>
             )}
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-white">
-                {profile?.prefix}{profile?.full_name || profile?.email}
+                {profile?.prefix || ''}{displayName}
               </p>
               <p className="truncate text-[11px] text-slate-300">{roleSummary}</p>
             </div>
@@ -245,9 +255,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#1E3A8A] text-xs font-bold text-amber-300 ring-1 ring-amber-400/50"
         >
           {profile?.avatar_url ? (
-            <img src={profile.avatar_url} alt={profile.full_name} className="h-full w-full object-cover" />
+            <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover" />
           ) : (
-            (profile?.full_name || 'U').slice(0, 1)
+            avatarInitial
           )}
         </NavLink>
       </header>
@@ -273,7 +283,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="border-b border-white/10 px-4 py-3">
               <p className="text-xs font-semibold text-white">
-                {profile?.prefix}{profile?.full_name || profile?.email}
+                {profile?.prefix || ''}{displayName}
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {roles.map((r) => (
@@ -318,7 +328,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="min-h-screen pb-20 lg:pb-8 lg:pl-64">
-        <div className="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6">{children}</div>
+        <div className="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6">
+          {authDataError && (
+            <Alert variant="error" title="โหลดข้อมูลสิทธิ์ไม่สำเร็จ" className="mb-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="break-words text-xs">{authDataError}</span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={refreshUserData}
+                  disabled={refreshingRoles}
+                  className="shrink-0"
+                >
+                  {refreshingRoles ? 'กำลังลองใหม่...' : 'ลองโหลดอีกครั้ง'}
+                </Button>
+              </div>
+            </Alert>
+          )}
+          {children}
+        </div>
       </main>
 
       {/* Mobile Bottom Navigation */}

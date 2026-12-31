@@ -4,9 +4,12 @@ import {
   AlertTriangle,
   ArrowRight,
   Banknote,
+  BarChart3,
   CalendarClock,
   FileCheck2,
+  Landmark,
   PiggyBank,
+  RotateCw,
   ShieldCheck,
   Users,
 } from 'lucide-react'
@@ -14,14 +17,17 @@ import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { ROLE_LABELS } from '../types/database'
 import { formatBaht, formatPeriodLabel, formatThaiDate } from '../lib/format'
-import { Alert, Badge, Card, PageHeader, StatCard } from '../components/ui'
+import { Alert, Badge, Button, Card, PageHeader, StatCard } from '../components/ui'
 
 export function StaffDashboard() {
   const {
     user,
     profile,
     roles,
+    refreshingRoles,
+    refreshUserData,
     activeBusinessDay,
+    isDevManager,
     isLoanOfficer,
     isSavingsOfficer,
     isCreditOfficer,
@@ -65,17 +71,50 @@ export function StaffDashboard() {
 
   const isJanuary = activeBusinessDay?.month === 1
   const isDecember = activeBusinessDay?.month === 12
+  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'เจ้าหน้าที่'
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`สวัสดี, ${profile?.prefix || ''}${profile?.full_name || 'เจ้าหน้าที่'}`}
+        title={`สวัสดี, ${profile?.prefix || ''}${displayName}`}
         subtitle={
           roles.length > 0
             ? `บทบาทของคุณ: ${roles.map((r) => ROLE_LABELS[r]).join(' • ')}`
             : 'ยังไม่ได้กำหนดบทบาท กรุณาติดต่อ DevManager'
         }
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={refreshUserData}
+            disabled={refreshingRoles}
+          >
+            <RotateCw className={`h-4 w-4 ${refreshingRoles ? 'animate-spin' : ''}`} />
+            {refreshingRoles ? 'กำลังตรวจสอบ...' : 'รีเฟรชสิทธิ์'}
+          </Button>
+        }
       />
+
+      {roles.length === 0 && (
+        <Alert variant="info" title="ยังไม่พบบทบาทในเซสชันนี้">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span>
+              เข้าสู่ระบบด้วยอีเมล <strong>{user?.email || '-'}</strong> หากเพิ่งเพิ่มสิทธิ์ในฐานข้อมูล
+              กดปุ่มด้านขวาเพื่ออัปเดตสิทธิ์ล่าสุด
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={refreshUserData}
+              disabled={refreshingRoles}
+              className="shrink-0"
+            >
+              <RotateCw className={`h-4 w-4 ${refreshingRoles ? 'animate-spin' : ''}`} />
+              ตรวจสอบสิทธิ์ล่าสุด
+            </Button>
+          </div>
+        </Alert>
+      )}
 
       {/* Business Day Status Banner */}
       {activeBusinessDay ? (
@@ -173,6 +212,34 @@ export function StaffDashboard() {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {isDevManager && (
+          <Link to="/devmanager" className="block">
+            <Card className="flex h-full items-center gap-4 border-[#A16207]/40 bg-amber-50/40 p-4 transition-all hover:border-[#A16207] hover:shadow-md">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#A16207] text-white">
+                <Landmark className="h-6 w-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-[#0F172A]">จัดการระบบ (DevManager)</p>
+                <p className="text-xs text-[#64748B]">เปิด/ปิดรอบวันทำการ, ฌาปนกิจ, สร้างบัญชี & กำหนดบทบาท, อนุมัติ Void, นำเข้า CSV</p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-[#A16207]" />
+            </Card>
+          </Link>
+        )}
+        {isExecutive && (
+          <Link to="/executive" className="block">
+            <Card className="flex h-full items-center gap-4 border-[#1E3A8A]/30 bg-blue-50/40 p-4 transition-all hover:border-[#1E3A8A] hover:shadow-md">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1E3A8A] text-white">
+                <BarChart3 className="h-6 w-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-[#0F172A]">แดชบอร์ดผู้บริหาร</p>
+                <p className="text-xs text-[#64748B]">ภาพรวมกราฟการเงินของกลุ่ม & อนุมัติคำขอ</p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-[#1E3A8A]" />
+            </Card>
+          </Link>
+        )}
         {isLoanOfficer && (
           <Link to="/payments" className="block">
             <Card className="flex h-full items-center gap-4 p-4 transition-all hover:border-[#1E3A8A] hover:shadow-md">

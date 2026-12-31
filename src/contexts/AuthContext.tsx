@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import {
@@ -18,7 +18,9 @@ interface AuthContextValue {
   profile: Profile | null
   roles: AppRole[]
   loading: boolean
+  refreshingRoles: boolean
   schemaMissing: boolean
+  authDataError: string | null
   activeBusinessDay: BusinessDay | null
   /** Pre-indexed map of member_no -> active contracts assigned to this officer (built right after login) */
   myContractIndexByMemberNo: Map<number, (Contract & { unpaidDues: LoanInterestDue[] })[]>
@@ -35,6 +37,7 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
+  refreshUserData: () => Promise<void>
   refreshActiveBusinessDay: () => Promise<void>
   refreshMyContractIndex: () => Promise<void>
 }
@@ -47,12 +50,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [roles, setRoles] = useState<AppRole[]>([])
   const [loading, setLoading] = useState(true)
+  const [refreshingRoles, setRefreshingRoles] = useState(false)
   const [schemaMissing, setSchemaMissing] = useState(false)
+  const [authDataError, setAuthDataError] = useState<string | null>(null)
   const [activeBusinessDay, setActiveBusinessDay] = useState<BusinessDay | null>(null)
   const [myContractIndexByMemberNo, setMyContractIndexByMemberNo] = useState<
     Map<number, (Contract & { unpaidDues: LoanInterestDue[] })[]>
   >(new Map())
   const [myIndexLoaded, setMyIndexLoaded] = useState(false)
+
+  const userRef = useRef<User | null>(null)
+  const rolesRef = useRef<AppRole[]>([])
+  const lastFocusRefreshRef = useRef<number>(0)
+
+  useEffect(() => {
+    userRef.current = user
+  }, [user])
+
+  useEffect(() => {
+    rolesRef.current = roles
+  }, [roles])
 
   const refreshActiveBusinessDay = useCallback(async () => {
     const { data, error } = await supabase
@@ -73,19 +90,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const refreshMyContractIndex = useCallback(async (uid?: string, userRoles?: AppRole[]) => {
-    const targetUid = uid ?? user?.id
+    const targetUid = uid ?? userRef.current?.id
     if (!targetUid) {
-      setMyContractIndexByMemberNo(new Map())
+      setMyContractIndexByMemberNo((prev) => (prev.size === 0 ? prev : new Map()))
       setMyIndexLoaded(false)
       return
     }
-    const activeRoles = userRoles ?? roles
+    const activeRoles = userRoles ?? rolesRef.current
     const shouldBuild =
       activeRoles.includes('dev_manager') ||
       activeRoles.some((r) => LOAN_OFFICER_ROLES.includes(r))
 
     if (!shouldBuild) {
-      setMyContractIndexByMemberNo(new Map())
+      setMyContractIndexByMemberNo((prev) => (prev.size === 0 ? prev : new Map()))
       setMyIndexLoaded(true)
       return
     }
@@ -136,13 +153,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     setMyContractIndexByMemberNo(indexMap)
     setMyIndexLoaded(true)
-  }, [roles, user?.id])
+  }, [])
 
   const loadUserData = useCallback(
     async (authUser: User | null) => {
       if (!authUser) {
         setProfile(null)
+        rolesRef.current = []
         setRoles((prev) => (prev.length === 0 ? prev : []))
+        setAuthDataError(null)
         setActiveBusinessDay(null)
         setMyContractIndexByMemberNo((prev) => (prev.size === 0 ? prev : new Map()))
         setMyIndexLoaded(false)
@@ -155,47 +174,100 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         supabase.from('user_roles').select('role').eq('user_id', authUser.id),
       ])
 
-      if (profRes.error && (profRes.error.code === '42P01' || profRes.error.message?.includes('does not exist'))) {
+      const isMissingTable = (err: { code?: string; message?: string } | null) =>
+        Boolean(err && (err.code === '42P01' || err.message?.includes('does not exist')))
+
+      if (isMissingTable(profRes.error) || isMissingTable(roleRes.error)) {
         setSchemaMissing(true)
+        setAuthDataError(null)
         setLoading(false)
         return
       }
 
       setSchemaMissing(false)
-      setProfile((profRes.data as Profile | null) ?? null)
-      const userRoles = ((roleRes.data ?? []) as { role: AppRole }[]).map((r) => r.role)
-      setRoles(userRoles)
+
+      const errors: string[] = []
+      if (profRes.error) errors.push(`[profiles] ${profRes.error.message}`)
+      if (roleRes.error) errors.push(`[user_roles] ${roleRes.error.message}`)
+      setAuthDataError(errors.length > 0 ? errors.join(' | ') : null)
+
+      if (!profRes.error) {
+        setProfile((profRes.data as Profile | null) ?? null)
+      }
+
+      const userRoles = roleRes.error
+        ? rolesRef.current
+        : ((roleRes.data ?? []) as { role: AppRole }[]).map((r) => r.role)
+
+      if (!roleRes.error) {
+        rolesRef.current = userRoles
+        setRoles(userRoles)
+      }
+
       await Promise.all([
         refreshActiveBusinessDay(),
         refreshMyContractIndex(authUser.id, userRoles),
       ])
       setLoading(false)
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [refreshActiveBusinessDay]
+    [refreshActiveBusinessDay, refreshMyContractIndex]
   )
+
+  const refreshUserData = useCallback(async () => {
+    setRefreshingRoles(true)
+    try {
+      const { data } = await supabase.auth.getUser()
+      const freshUser = data?.user ?? userRef.current
+      if (data?.user) {
+        userRef.current = data.user
+        setUser(data.user)
+      }
+      await loadUserData(freshUser)
+    } finally {
+      setRefreshingRoles(false)
+    }
+  }, [loadUserData])
 
   useEffect(() => {
     let mounted = true
     supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return
+      const nextUser = data.session?.user ?? null
+      userRef.current = nextUser
       setSession(data.session)
-      setUser(data.session?.user ?? null)
-      loadUserData(data.session?.user ?? null)
+      setUser(nextUser)
+      loadUserData(nextUser)
     })
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted) return
+      const nextUser = nextSession?.user ?? null
+      userRef.current = nextUser
       setSession(nextSession)
-      setUser(nextSession?.user ?? null)
-      loadUserData(nextSession?.user ?? null)
+      setUser(nextUser)
+      loadUserData(nextUser)
     })
+
+    const handleVisibilityOrFocus = () => {
+      if (!mounted) return
+      if (document.visibilityState !== 'visible') return
+      if (!userRef.current) return
+      const now = Date.now()
+      if (now - lastFocusRefreshRef.current < 3000) return
+      lastFocusRefreshRef.current = now
+      loadUserData(userRef.current)
+    }
+
+    window.addEventListener('focus', handleVisibilityOrFocus)
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus)
 
     return () => {
       mounted = false
       sub.subscription.unsubscribe()
+      window.removeEventListener('focus', handleVisibilityOrFocus)
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus)
     }
-    // Run auth listener once on mount
+    // Run auth and focus listeners once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -220,10 +292,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const refreshProfile = useCallback(async () => {
-    if (!user) return
-    const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()
-    if (data) setProfile(data as Profile)
-  }, [user])
+    await refreshUserData()
+  }, [refreshUserData])
 
   const hasRole = useCallback((role: AppRole) => roles.includes(role), [roles])
   const hasAnyRole = useCallback((target: AppRole[]) => target.some((r) => roles.includes(r)), [roles])
@@ -235,7 +305,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profile,
       roles,
       loading,
+      refreshingRoles,
       schemaMissing,
+      authDataError,
       activeBusinessDay,
       myContractIndexByMemberNo,
       myIndexLoaded,
@@ -251,8 +323,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signIn,
       signOut,
       refreshProfile,
+      refreshUserData,
       refreshActiveBusinessDay,
-      refreshMyContractIndex: () => refreshMyContractIndex(user?.id, roles),
+      refreshMyContractIndex: () => refreshMyContractIndex(userRef.current?.id, rolesRef.current),
     }),
     [
       user,
@@ -260,7 +333,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profile,
       roles,
       loading,
+      refreshingRoles,
       schemaMissing,
+      authDataError,
       activeBusinessDay,
       myContractIndexByMemberNo,
       myIndexLoaded,
@@ -269,6 +344,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signIn,
       signOut,
       refreshProfile,
+      refreshUserData,
       refreshActiveBusinessDay,
       refreshMyContractIndex,
     ]
