@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { ArrowRightLeft, FileCheck2, ShieldAlert, Send } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { fetchAllMembers, supabase } from '../lib/supabase'
-import { formatBahtUnit, formatThaiDate, loanTypeLabel } from '../lib/format'
+import { formatBahtUnit, formatContractNo, formatThaiDate, loanTypeLabel } from '../lib/format'
 import type {
   Contract,
   GuarantorLiability,
@@ -25,7 +25,7 @@ import {
 } from '../components/ui'
 
 export function LoanRequestsPage() {
-  const { isCreditOfficer } = useAuth()
+  const { isCreditOfficer, activeBusinessDay } = useAuth()
   const [loading, setLoading] = useState(true)
   const [members, setMembers] = useState<Member[]>([])
   const [loanTypes, setLoanTypes] = useState<LoanType[]>([])
@@ -63,7 +63,7 @@ export function LoanRequestsPage() {
       supabase.from('loan_types').select('*').eq('is_active', true),
       supabase.from('profiles').select('*').eq('is_active', true).order('full_name'),
       supabase.from('loan_requests').select('*, member:members(*)').order('created_at', { ascending: false }).limit(30),
-      supabase.from('contracts').select('*, member:members(*), officer:profiles(*)').eq('status', 'active').order('contract_no'),
+      supabase.from('contracts').select('*, member:members(*), officer:profiles(*)').eq('status', 'active').order('created_at', { ascending: false }),
     ])
     setMembers(allMembers)
     setLoanTypes((ltRes.data ?? []) as LoanType[])
@@ -193,9 +193,32 @@ export function LoanRequestsPage() {
             {snapshotLoading && <Spinner label="กำลังดึงข้อมูลสถานะการเงินของสมาชิก..." />}
             {memberSnapshot && (
               <div className="rounded-xl border border-[#1E3A8A]/30 bg-[#EFF6FF]/60 p-4 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#1E3A8A]">
-                  สรุปข้อมูลสมาชิกทันทีก่อนสร้างคำขอ
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#1E3A8A]">
+                    สรุปข้อมูลสมาชิกทันทีก่อนสร้างคำขอ
+                  </p>
+                  {(() => {
+                    const selMember = members.find((m) => m.id === selectedMemberId)
+                    if (!selMember || !activeBusinessDay) return null
+                    const expectedNo = formatContractNo(
+                      selMember.member_no,
+                      activeBusinessDay.month,
+                      activeBusinessDay.year_be
+                    )
+                    const alreadyThisMonth = memberSnapshot.activeContracts.some(
+                      (c) => c.contract_no === expectedNo
+                    )
+                    return alreadyThisMonth ? (
+                      <Badge variant="red">
+                        มีสัญญารอบนี้แล้ว ({expectedNo}) — กู้ซ้ำในเดือนเดียวกันไม่ได้
+                      </Badge>
+                    ) : (
+                      <Badge variant="gold">
+                        เลขสัญญาเมื่ออนุมัติในรอบนี้: {expectedNo}
+                      </Badge>
+                    )
+                  })()}
+                </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 tabular-nums">
                   <div className="rounded-lg bg-white p-3 border border-[#BFDBFE]">
                     <p className="text-xs text-[#64748B]">1. เงินฝากสัจจะปัจจุบัน</p>

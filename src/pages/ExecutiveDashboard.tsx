@@ -28,6 +28,7 @@ import { useAuth } from '../contexts/AuthContext'
 import {
   formatBaht,
   formatBahtUnit,
+  formatContractNo,
   formatPeriodLabel,
   loanTypeLabel,
 } from '../lib/format'
@@ -115,13 +116,20 @@ export function ExecutiveDashboard() {
     setActionSuccess(null)
 
     if (reviewModal.type === 'loan') {
-      const { error } = await supabase.rpc('review_loan_request', {
+      const { data, error } = await supabase.rpc('review_loan_request', {
         p_request_id: reviewModal.id,
         p_decision: reviewModal.decision,
         p_note: reviewNote.trim(),
       })
       if (error) setActionError(error.message)
-      else setActionSuccess('ดำเนินการคำขอสินเชื่อเรียบร้อยแล้ว')
+      else {
+        const createdNo = (data as { contract_no?: string } | null)?.contract_no
+        setActionSuccess(
+          createdNo
+            ? `อนุมัติคำขอและออกสัญญาเงินกู้เลขที่ ${createdNo} เรียบร้อยแล้ว`
+            : 'ดำเนินการคำขอสินเชื่อเรียบร้อยแล้ว'
+        )
+      }
     } else {
       const { error } = await supabase.rpc('review_partial_withdrawal', {
         p_request_id: reviewModal.id,
@@ -482,11 +490,27 @@ export function ExecutiveDashboard() {
         title={reviewModal?.title ?? ''}
       >
         <div className="space-y-4">
-          {reviewModal?.type === 'loan' && reviewModal.decision === 'approved' && (
-            <Alert variant="info">
-              เมื่อกดอนุมัติ ระบบจะสร้างสัญญาเงินกู้ (เลขที่ <code>LN-พ.ศ.-XXX</code>) พร้อมผูกผู้ดูแลและผู้ค้ำประกันให้อัตโนมัติทันที
-            </Alert>
-          )}
+          {reviewModal?.type === 'loan' &&
+            reviewModal.decision === 'approved' &&
+            (() => {
+              const targetReq = pendingLoans.find((r) => r.id === reviewModal.id)
+              const mNo = targetReq?.member?.member_no
+              const previewNo =
+                activeBusinessDay && mNo
+                  ? formatContractNo(mNo, activeBusinessDay.month, activeBusinessDay.year_be)
+                  : null
+              return activeBusinessDay ? (
+                <Alert variant="info">
+                  เมื่อกดอนุมัติ ระบบจะสร้างสัญญาเงินกู้เลขที่{' '}
+                  <code className="font-bold text-[#1E3A8A]">{previewNo ?? 'เลขสมาชิก-ดด/ปป'}</code>{' '}
+                  (อ้างอิงรอบวันทำการที่เปิดอยู่ • กู้ได้ไม่เกิน 1 สัญญา/เดือน) พร้อมผูกผู้ดูแลและผู้ค้ำประกันให้อัตโนมัติทันที
+                </Alert>
+              ) : (
+                <Alert variant="warning">
+                  ยังไม่มีรอบวันทำการที่เปิดอยู่ กรุณาให้ DevManager เปิดรอบวันทำการก่อน จึงจะอนุมัติและออกเลขที่สัญญาประจำเดือนได้
+                </Alert>
+              )
+            })()}
           <TextareaField
             label="หมายเหตุการพิจารณา (ไม่บังคับ)"
             placeholder="ระบุเหตุผลหรือข้อความเพิ่มเติม..."
@@ -500,7 +524,12 @@ export function ExecutiveDashboard() {
             <Button
               variant={reviewModal?.decision === 'rejected' ? 'danger' : 'primary'}
               onClick={handleConfirmReview}
-              disabled={submitting}
+              disabled={
+                submitting ||
+                (reviewModal?.type === 'loan' &&
+                  reviewModal.decision === 'approved' &&
+                  !activeBusinessDay)
+              }
             >
               {submitting ? 'กำลังบันทึก...' : 'ยืนยันการตัดสินใจ'}
             </Button>

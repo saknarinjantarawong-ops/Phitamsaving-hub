@@ -81,6 +81,15 @@ export function getCurrentYearBE(): number {
   return new Date().getFullYear() + 543
 }
 
+/** Contract number format: <member_no>-<MM>/<YY_BE>, e.g. 359-03/69 or ส1-03/69 */
+export function formatContractNo(
+  memberNo: string | number,
+  month: number,
+  yearBE: number
+): string {
+  return `${String(memberNo).trim()}-${String(month).padStart(2, '0')}/${String(yearBE).slice(-2)}`
+}
+
 export function downloadCsv(filename: string, headers: string[], rows: (string | number)[][]) {
   const escape = (val: string | number) => {
     const s = String(val ?? '')

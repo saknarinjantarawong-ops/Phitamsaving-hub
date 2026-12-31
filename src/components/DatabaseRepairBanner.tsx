@@ -6,6 +6,7 @@ import {
   Copy,
   Database,
   ExternalLink,
+  FileText,
   RotateCw,
   Users,
 } from 'lucide-react'
@@ -20,6 +21,7 @@ export function DatabaseRepairBanner() {
     schemaMissing,
     schemaIncomplete,
     memberImportPending,
+    contractFormatPending,
     isDevManager,
     refreshingRoles,
     refreshUserData,
@@ -32,12 +34,14 @@ export function DatabaseRepairBanner() {
   const [showRawBox, setShowRawBox] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
-  const mode: 'init' | 'repair' | 'members910' | null = schemaMissing
+  const mode: 'init' | 'repair' | 'members910' | 'contractFormat' | null = schemaMissing
     ? 'init'
     : schemaIncomplete
     ? 'repair'
     : memberImportPending && isDevManager
     ? 'members910'
+    : contractFormatPending && isDevManager
+    ? 'contractFormat'
     : null
 
   const targetFile =
@@ -45,7 +49,9 @@ export function DatabaseRepairBanner() {
       ? '0001_init_schema.sql'
       : mode === 'repair'
       ? '0002_role_fix.sql'
-      : '0003_import_910_members.sql'
+      : mode === 'members910'
+      ? '0003_import_910_members.sql'
+      : '0004_contract_no_format.sql'
 
   useEffect(() => {
     if (!mode) return
@@ -110,32 +116,64 @@ export function DatabaseRepairBanner() {
     }
   }
 
-  const isMembersMode = mode === 'members910'
+  const headerTag =
+    mode === 'contractFormat'
+      ? 'อัปเดตรูปแบบเลขที่สัญญาใหม่ (359-03/69)'
+      : mode === 'members910'
+      ? 'พร้อมนำเข้าทะเบียนสมาชิกตั้งต้น (910 คน)'
+      : 'พบสาเหตุที่บทบาท DevManager ยังไม่แสดง'
+
+  const headerTitle =
+    mode === 'contractFormat'
+      ? 'เปลี่ยนเลขที่สัญญาเป็น เลขสมาชิก-ดด/ปป และห้ามกู้ซ้ำในเดือนเดียวกัน'
+      : mode === 'members910'
+      ? 'นำเข้าสมาชิก 910 ราย (เลข 1–1495 และ ส1–ส28)'
+      : 'ชุดคำสั่ง SQL ตอนติดตั้งครั้งแรกถูกตัดครึ่งบนมือถือ'
+
+  const copyBtnLabel =
+    mode === 'contractFormat'
+      ? '1. คัดลอก SQL เลขสัญญาใหม่'
+      : mode === 'members910'
+      ? '1. คัดลอก SQL สมาชิก 910 คน'
+      : '1. คัดลอก SQL ซ่อมระบบ'
+
+  const refreshBtnLabel =
+    mode === 'contractFormat'
+      ? '3. รันแล้ว กดยืนยันอัปเดต'
+      : mode === 'members910'
+      ? '3. รันแล้ว กดดูสมาชิก 910 คน'
+      : '3. รันแล้ว กดรับสิทธิ์'
 
   return (
     <Card className="mb-5 overflow-hidden border-2 border-[#A16207] bg-white shadow-md">
       <div className="bg-gradient-to-r from-[#0F172A] to-[#1E3A8A] px-4 py-3.5 text-white sm:px-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
-            {isMembersMode ? <Users className="h-5 w-5" /> : <Database className="h-5 w-5" />}
+            {mode === 'contractFormat' ? (
+              <FileText className="h-5 w-5" />
+            ) : mode === 'members910' ? (
+              <Users className="h-5 w-5" />
+            ) : (
+              <Database className="h-5 w-5" />
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">
-              {isMembersMode
-                ? 'พร้อมนำเข้าทะเบียนสมาชิกตั้งต้น (910 คน)'
-                : 'พบสาเหตุที่บทบาท DevManager ยังไม่แสดง'}
+              {headerTag}
             </p>
-            <h2 className="mt-0.5 text-base font-bold leading-snug sm:text-lg">
-              {isMembersMode
-                ? 'นำเข้าสมาชิก 910 ราย (เลข 1–1495 และ ส1–ส28)'
-                : 'ชุดคำสั่ง SQL ตอนติดตั้งครั้งแรกถูกตัดครึ่งบนมือถือ'}
-            </h2>
+            <h2 className="mt-0.5 text-base font-bold leading-snug sm:text-lg">{headerTitle}</h2>
           </div>
         </div>
       </div>
 
       <div className="space-y-4 p-4 sm:p-5">
-        {isMembersMode ? (
+        {mode === 'contractFormat' ? (
+          <p className="text-sm leading-relaxed text-[#334155]">
+            ชุดคำสั่งนี้อัปเดตฐานข้อมูลให้ออกเลขที่สัญญาเป็น <strong>เลขสมาชิก-ดด/ปป</strong> (เช่น{' '}
+            <strong>359-03/69</strong> หรือ <strong>ส1-03/69</strong> จากรอบวันทำการที่เปิดอยู่ตอนอนุมัติ)
+            พร้อมบังคับกฎ <strong>กู้ได้ไม่เกิน 1 สัญญาต่อเดือน</strong> กด 3 ปุ่มด้านล่างได้เลยครับ:
+          </p>
+        ) : mode === 'members910' ? (
           <p className="text-sm leading-relaxed text-[#334155]">
             เตรียมรายชื่อสมาชิกทั้ง <strong>910 คน</strong> (เลขปกติ 892 คน + หมวด <strong>ส1–ส28</strong> อีก 18 คน,
             สวัสดิการฌาปนกิจปกติทุกคน, ยอดสัจจะเริ่มต้น 0 บาท) พร้อมอัปเกรดฐานข้อมูลให้รองรับรหัสตัวอักษรเรียบร้อยแล้ว{' '}
@@ -164,11 +202,7 @@ export function DatabaseRepairBanner() {
             ) : (
               <>
                 <Copy className="h-4 w-4" />
-                {loadingSql
-                  ? 'กำลังเตรียมโค้ด...'
-                  : isMembersMode
-                  ? '1. คัดลอก SQL สมาชิก 910 คน'
-                  : '1. คัดลอก SQL ซ่อมระบบ'}
+                {loadingSql ? 'กำลังเตรียมโค้ด...' : copyBtnLabel}
               </>
             )}
           </Button>
@@ -190,17 +224,13 @@ export function DatabaseRepairBanner() {
             className="w-full justify-center py-3 text-sm font-semibold"
           >
             <RotateCw className={`h-4 w-4 ${refreshingRoles ? 'animate-spin' : ''}`} />
-            {refreshingRoles
-              ? 'กำลังโหลดข้อมูล...'
-              : isMembersMode
-              ? '3. รันแล้ว กดดูสมาชิก 910 คน'
-              : '3. รันแล้ว กดรับสิทธิ์'}
+            {refreshingRoles ? 'กำลังโหลดข้อมูล...' : refreshBtnLabel}
           </Button>
         </div>
 
         {copied && (
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
-            คัดลอกโค้ดครบสมบูรณ์แล้ว ({sqlText.length.toLocaleString()} ตัวอักษร ไม่โดนตัดครึ่ง) — กดปุ่ม{' '}
+            คัดลอกโค้ดครบสมบูรณ์แล้ว ({sqlText.length.toLocaleString()} ตัวอักษร) — กดปุ่ม{' '}
             <strong>"2. เปิด SQL Editor"</strong> แล้วกดค้างในช่องว่างเลือก <strong>วาง (Paste)</strong> จากนั้นกดปุ่มสีเขียว{' '}
             <strong>Run</strong> ได้เลยครับ
           </div>

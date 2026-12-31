@@ -22,6 +22,7 @@ interface AuthContextValue {
   schemaMissing: boolean
   schemaIncomplete: boolean
   memberImportPending: boolean
+  contractFormatPending: boolean
   authDataError: string | null
   activeBusinessDay: BusinessDay | null
   /** Pre-indexed map of member_no -> active contracts assigned to this officer (built right after login) */
@@ -56,6 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [schemaMissing, setSchemaMissing] = useState(false)
   const [schemaIncomplete, setSchemaIncomplete] = useState(false)
   const [memberImportPending, setMemberImportPending] = useState(false)
+  const [contractFormatPending, setContractFormatPending] = useState(false)
   const [authDataError, setAuthDataError] = useState<string | null>(null)
   const [activeBusinessDay, setActiveBusinessDay] = useState<BusinessDay | null>(null)
   const [myContractIndexByMemberNo, setMyContractIndexByMemberNo] = useState<
@@ -169,6 +171,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setRoles((prev) => (prev.length === 0 ? prev : []))
         setSchemaIncomplete(false)
         setMemberImportPending(false)
+        setContractFormatPending(false)
         setAuthDataError(null)
         setActiveBusinessDay(null)
         setMyContractIndexByMemberNo((prev) => (prev.size === 0 ? prev : new Map()))
@@ -177,13 +180,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
-      const [profRes, roleRes, rpcRolesRes, rpcProfRes, memberStatusRes] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
-        supabase.from('user_roles').select('role').eq('user_id', authUser.id),
-        supabase.rpc('get_my_roles'),
-        supabase.rpc('get_my_profile'),
-        supabase.rpc('get_member_import_status'),
-      ])
+      const [profRes, roleRes, rpcRolesRes, rpcProfRes, memberStatusRes, contractFmtRes] =
+        await Promise.all([
+          supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
+          supabase.from('user_roles').select('role').eq('user_id', authUser.id),
+          supabase.rpc('get_my_roles'),
+          supabase.rpc('get_my_profile'),
+          supabase.rpc('get_member_import_status'),
+          supabase.rpc('format_contract_no', { p_member_no: '359', p_month: 3, p_year_be: 2569 }),
+        ])
 
       const isMissingTable = (err: { code?: string; message?: string } | null) =>
         Boolean(err && (err.code === '42P01' || err.message?.includes('does not exist')))
@@ -192,6 +197,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSchemaMissing(true)
         setSchemaIncomplete(true)
         setMemberImportPending(true)
+        setContractFormatPending(true)
         setAuthDataError(null)
         setLoading(false)
         return
@@ -219,6 +225,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             (memberStatusRes.data as { ready?: boolean; count?: number }).count === 0
         )
       setMemberImportPending(missingMemberImport)
+
+      setContractFormatPending(isMissingFn(contractFmtRes.error))
 
       const errors: string[] = []
       if (profRes.error) errors.push(`[profiles] ${profRes.error.message}`)
@@ -360,6 +368,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       schemaMissing,
       schemaIncomplete,
       memberImportPending,
+      contractFormatPending,
       authDataError,
       activeBusinessDay,
       myContractIndexByMemberNo,
@@ -390,6 +399,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       schemaMissing,
       schemaIncomplete,
       memberImportPending,
+      contractFormatPending,
       authDataError,
       activeBusinessDay,
       myContractIndexByMemberNo,

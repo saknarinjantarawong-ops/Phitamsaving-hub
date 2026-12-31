@@ -22,7 +22,7 @@ export function ContractsPage() {
     let q = supabase
       .from('contracts')
       .select('*, member:members(*), officer:profiles(*)')
-      .order('contract_no', { ascending: false })
+      .order('created_at', { ascending: false })
 
     if (!isExecutive && !isCreditOfficer && !isDevManager) {
       q = q.eq('officer_id', user.id)
@@ -42,7 +42,7 @@ export function ContractsPage() {
     if (!q) return true
     return (
       c.contract_no.toLowerCase().includes(q) ||
-      String(c.member?.member_no ?? '').includes(q) ||
+      String(c.member?.member_no ?? '').toLowerCase().includes(q) ||
       (c.member?.full_name ?? '').toLowerCase().includes(q)
     )
   })
@@ -53,7 +53,7 @@ export function ContractsPage() {
     <div className="space-y-5">
       <PageHeader
         title="สัญญาเงินกู้ (Contracts)"
-        subtitle="เจ้าหน้าที่ที่ดูแลสัญญาจะเป็นผู้รับผิดชอบจนกว่าหนี้จะเป็น 0 (นำเข้าสัญญาเดิมได้ที่หน้า DevManager)"
+        subtitle="รูปแบบเลขที่สัญญา: เลขสมาชิก-ดด/ปป (เช่น 359-03/69) • เจ้าหน้าที่ผู้ดูแลสัญญารับผิดชอบจนกว่าหนี้จะเป็น 0"
       />
 
       {feedback && <Alert variant="success">{feedback}</Alert>}
@@ -64,7 +64,7 @@ export function ContractsPage() {
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
-              placeholder="ค้นหาเลขสัญญา, เลขสมาชิก หรือชื่อ..."
+              placeholder="ค้นหาเลขสัญญา (เช่น 359-03/69), เลขสมาชิก หรือชื่อ..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm"
