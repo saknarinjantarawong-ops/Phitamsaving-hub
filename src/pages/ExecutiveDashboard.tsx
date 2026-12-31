@@ -23,7 +23,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { fetchAllMembers, supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import {
   formatBaht,
@@ -77,8 +77,8 @@ export function ExecutiveDashboard() {
 
   const loadData = useCallback(async () => {
     setLoading(true)
-    const [mRes, cRes, pRes, sRes, lrRes, pwRes] = await Promise.all([
-      supabase.from('members').select('*'),
+    const [allMembers, cRes, pRes, sRes, lrRes, pwRes] = await Promise.all([
+      fetchAllMembers(),
       supabase.from('contracts').select('*').eq('status', 'active'),
       supabase.from('loan_payments').select('*').eq('status', 'active'),
       supabase.from('savings_transactions').select('*').eq('status', 'active'),
@@ -93,7 +93,7 @@ export function ExecutiveDashboard() {
         .eq('status', 'pending')
         .order('created_at', { ascending: false }),
     ])
-    setMembers((mRes.data ?? []) as Member[])
+    setMembers(allMembers)
     setContracts((cRes.data ?? []) as Contract[])
     setPayments((pRes.data ?? []) as LoanPayment[])
     setSavingsTx((sRes.data ?? []) as SavingsTransaction[])

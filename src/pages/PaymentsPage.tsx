@@ -11,6 +11,7 @@ import {
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import {
+  compareMemberNo,
   formatBaht,
   formatBahtUnit,
   formatPeriodLabel,
@@ -44,7 +45,7 @@ export function PaymentsPage() {
   } = useAuth()
 
   const [memberNoInput, setMemberNoInput] = useState('')
-  const [selectedMemberNo, setSelectedMemberNo] = useState<number | null>(null)
+  const [selectedMemberNo, setSelectedMemberNo] = useState<string | null>(null)
   const [selectedContractId, setSelectedContractId] = useState<string | null>(null)
   const [interestMonths, setInterestMonths] = useState<number>(0)
   const [principalPaid, setPrincipalPaid] = useState<string>('')
@@ -52,7 +53,7 @@ export function PaymentsPage() {
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [overduePopup, setOverduePopup] = useState<{
-    memberNo: number
+    memberNo: string
     memberName: string
     contractNo: string
     overdueMonths: number
@@ -80,7 +81,9 @@ export function PaymentsPage() {
 
   // Sorted list of member numbers from auto-built index
   const indexedEntries = useMemo(() => {
-    return Array.from(myContractIndexByMemberNo.entries()).sort((a, b) => a[0] - b[0])
+    return Array.from(myContractIndexByMemberNo.entries()).sort((a, b) =>
+      compareMemberNo(a[0], b[0])
+    )
   }, [myContractIndexByMemberNo])
 
   const selectedContracts: IndexedContract[] = useMemo(() => {
@@ -93,11 +96,12 @@ export function PaymentsPage() {
     return selectedContracts.find((c) => c.id === selectedContractId) ?? selectedContracts[0] ?? null
   }, [selectedContractId, selectedContracts])
 
-  const selectMemberByNo = (num: number) => {
+  const selectMemberByNo = (code: string) => {
+    const clean = code.trim()
     setFeedback(null)
-    setSelectedMemberNo(num)
-    setMemberNoInput(String(num))
-    const list = myContractIndexByMemberNo.get(num) ?? []
+    setSelectedMemberNo(clean)
+    setMemberNoInput(clean)
+    const list = myContractIndexByMemberNo.get(clean) ?? []
     if (list.length > 0) {
       const first = list[0]
       setSelectedContractId(first.id)
@@ -111,7 +115,7 @@ export function PaymentsPage() {
         const overdue = worst.unpaidDues.length - 1
         const sumDue = worst.unpaidDues.reduce((s, d) => s + Number(d.amount_due), 0)
         setOverduePopup({
-          memberNo: num,
+          memberNo: clean,
           memberName: `${worst.member?.prefix || ''}${worst.member?.full_name || ''}`,
           contractNo: worst.contract_no,
           overdueMonths: overdue,
@@ -128,12 +132,12 @@ export function PaymentsPage() {
 
   const handleLookupSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const num = Number(memberNoInput.trim())
-    if (!Number.isInteger(num) || num <= 0) {
-      setFeedback({ type: 'error', text: 'กรุณากรอกเลขสมาชิกเป็นตัวเลขจำนวนเต็ม' })
+    const code = memberNoInput.trim()
+    if (!code) {
+      setFeedback({ type: 'error', text: 'กรุณากรอกเลขสมาชิก เช่น 1, 359 หรือ ส1' })
       return
     }
-    selectMemberByNo(num)
+    selectMemberByNo(code)
   }
 
   const totalUnpaidMonths = activeContract?.unpaidDues.length ?? 0
@@ -224,9 +228,8 @@ export function PaymentsPage() {
         <form onSubmit={handleLookupSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <InputField
             label="กรอกเลขสมาชิก (Member No.)"
-            type="number"
-            inputMode="numeric"
-            placeholder="เช่น 1, 2, 15"
+            type="text"
+            placeholder="เช่น 1, 359 หรือ ส1"
             value={memberNoInput}
             onChange={(e) => setMemberNoInput(e.target.value)}
             className="flex-1"

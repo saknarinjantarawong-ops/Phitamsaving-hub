@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Edit3, Plus, Search, UserMinus, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Edit3, Plus, Search, UserMinus, Users } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { supabase } from '../lib/supabase'
+import { fetchAllMembers, supabase } from '../lib/supabase'
 import { formatBaht, formatBahtUnit } from '../lib/format'
 import type { Member, Profile } from '../types/database'
 import {
@@ -16,12 +16,15 @@ import {
   Spinner,
 } from '../components/ui'
 
+const PAGE_SIZE = 100
+
 export function MembersPage() {
-  const { isMemberManager } = useAuth()
+  const { isMemberManager, memberImportPending } = useAuth()
   const [loading, setLoading] = useState(true)
   const [members, setMembers] = useState<Member[]>([])
   const [officers, setOfficers] = useState<Profile[]>([])
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [editMember, setEditMember] = useState<Partial<Member> | null>(null)
   const [isCreating, setIsCreating] = useState(false)
@@ -35,21 +38,25 @@ export function MembersPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true)
-    const [mRes, oRes] = await Promise.all([
-      supabase.from('members').select('*').order('member_no', { ascending: true }),
+    const [allMembers, oRes] = await Promise.all([
+      fetchAllMembers(),
       supabase.from('profiles').select('*').order('full_name', { ascending: true }),
     ])
-    setMembers((mRes.data ?? []) as Member[])
+    setMembers(allMembers)
     setOfficers((oRes.data ?? []) as Profile[])
     setLoading(false)
   }, [])
 
   useEffect(() => {
     loadData()
-  }, [loadData])
+  }, [loadData, memberImportPending])
 
   const openCreateModal = () => {
-    const nextNo = members.length > 0 ? Math.max(...members.map((m) => m.member_no)) + 1 : 1
+    const numericNos = members
+      .map((m) => String(m.member_no).trim())
+      .filter((s) => /^\d+$/.test(s))
+      .map((s) => Number(s))
+    const nextNo = numericNos.length > 0 ? String(Math.max(...numericNos) + 1) : '1'
     setIsCreating(true)
     setEditMember({
       member_no: nextNo,
@@ -72,8 +79,14 @@ export function MembersPage() {
     setFeedback(null)
 
     if (isCreating) {
+      const cleanNo = String(editMember.member_no ?? '').trim()
+      if (!cleanNo) {
+        setFeedback({ type: 'error', text: 'กรุณาระบุเลขสมาชิก เช่น 1496 หรือ ส29' })
+        setSubmitting(false)
+        return
+      }
       const { error } = await supabase.from('members').insert({
-        member_no: Number(editMember.member_no),
+        member_no: cleanNo,
         prefix: editMember.prefix ?? '',
         full_name: editMember.full_name?.trim() ?? '',
         nickname: editMember.nickname?.trim() ?? '',
@@ -158,13 +171,19 @@ export function MembersPage() {
   const filtered = members.filter((m) => {
     const q = search.trim().toLowerCase()
     if (!q) return true
+    const fullWithPrefix = `${m.prefix} ${m.full_name}`.toLowerCase()
     return (
-      String(m.member_no).includes(q) ||
+      String(m.member_no).toLowerCase().includes(q) ||
       m.full_name.toLowerCase().includes(q) ||
+      fullWithPrefix.includes(q) ||
       m.nickname.toLowerCase().includes(q) ||
       m.phone.includes(q)
     )
   })
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const pagedMembers = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   if (loading) return <Spinner label="กำลังโหลดทะเบียนสมาชิก..." />
 
@@ -193,9 +212,12 @@ export function MembersPage() {
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
-              placeholder="ค้นหาเลขสมาชิก, ชื่อ, ชื่อเล่น หรือเบอร์โทร..."
+              placeholder="ค้นหาเลขสมาชิก (เช่น 359, ส1), ชื่อ หรือเบอร์โทร..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(1)
+              }}
               className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm"
             />
           </div>
@@ -219,11 +241,13 @@ export function MembersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
-              {filtered.map((m) => (
+              {pagedMembers.map((m) => (
                 <tr key={m.id} className="hover:bg-slate-50/70">
                   <td className="px-3 py-2.5 font-mono font-bold text-[#1E3A8A] tabular-nums">#{m.member_no}</td>
                   <td className="px-3 py-2.5">
-                    <p className="font-semibold text-[#0F172A]">{m.prefix}{m.full_name}</p>
+                    <p className="font-semibold text-[#0F172A]">
+                      {m.prefix ? `${m.prefix} ` : ''}{m.full_name}
+                    </p>
                     {m.nickname && <p className="text-xs text-[#64748B]">ชื่อเล่น: {m.nickname}</p>}
                   </td>
                   <td className="px-3 py-2.5 text-xs tabular-nums">{m.phone || '-'}</td>
@@ -265,6 +289,37 @@ export function MembersPage() {
             </tbody>
           </table>
         </div>
+
+        {totalPages > 1 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 text-xs text-[#475569]">
+            <span>
+              แสดง {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} จาก {filtered.length} คน
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                ก่อนหน้า
+              </Button>
+              <span className="font-semibold text-[#0F172A]">
+                หน้า {safePage} / {totalPages}
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                ถัดไป
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
       </Card>
 
       {/* Add / Edit Member Modal */}
@@ -277,10 +332,10 @@ export function MembersPage() {
           <form onSubmit={handleSaveMember} className="space-y-3.5">
             {isCreating && (
               <InputField
-                label="เลขสมาชิก *"
-                type="number"
+                label="เลขสมาชิก * (เช่น 1496 หรือ ส29)"
+                type="text"
                 value={editMember.member_no ?? ''}
-                onChange={(e) => setEditMember({ ...editMember, member_no: Number(e.target.value) })}
+                onChange={(e) => setEditMember({ ...editMember, member_no: e.target.value })}
                 required
               />
             )}

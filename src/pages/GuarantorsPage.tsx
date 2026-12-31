@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, Search, ShieldCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { formatBahtUnit, loanTypeLabel } from '../lib/format'
+import { compareMemberNo, formatBahtUnit, loanTypeLabel } from '../lib/format'
 import type { GuarantorLiability } from '../types/database'
 import { Alert, Badge, Card, PageHeader, Spinner } from '../components/ui'
 
@@ -16,8 +16,10 @@ export function GuarantorsPage() {
     const { data } = await supabase
       .from('v_guarantor_liabilities')
       .select('*')
-      .order('guarantor_member_no', { ascending: true })
-    setRows((data ?? []) as GuarantorLiability[])
+    const sorted = ((data ?? []) as GuarantorLiability[]).sort((a, b) =>
+      compareMemberNo(a.guarantor_member_no, b.guarantor_member_no)
+    )
+    setRows(sorted)
     setLoading(false)
   }, [])
 
@@ -30,26 +32,27 @@ export function GuarantorsPage() {
     const q = search.trim().toLowerCase()
     if (!q) return true
     return (
-      String(r.guarantor_member_no).includes(q) ||
+      String(r.guarantor_member_no).toLowerCase().includes(q) ||
       r.guarantor_name.toLowerCase().includes(q) ||
-      String(r.borrower_member_no).includes(q) ||
+      String(r.borrower_member_no).toLowerCase().includes(q) ||
       r.borrower_name.toLowerCase().includes(q) ||
       r.contract_no.toLowerCase().includes(q)
     )
   })
 
   // Aggregate total liability per guarantor
-  const summaryByGuarantor = new Map<number, { name: string; total: number; count: number }>()
+  const summaryByGuarantor = new Map<string, { name: string; total: number; count: number }>()
   for (const r of filtered) {
     if (r.effective_liability <= 0) continue
-    const cur = summaryByGuarantor.get(r.guarantor_member_no) ?? {
+    const key = String(r.guarantor_member_no)
+    const cur = summaryByGuarantor.get(key) ?? {
       name: r.guarantor_name,
       total: 0,
       count: 0,
     }
     cur.total += Number(r.effective_liability)
     cur.count += 1
-    summaryByGuarantor.set(r.guarantor_member_no, cur)
+    summaryByGuarantor.set(key, cur)
   }
 
   if (loading) return <Spinner label="กำลังโหลดข้อมูลผู้ค้ำประกัน..." />

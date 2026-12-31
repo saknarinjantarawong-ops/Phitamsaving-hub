@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { ArrowRightLeft, FileCheck2, ShieldAlert, Send } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { supabase } from '../lib/supabase'
+import { fetchAllMembers, supabase } from '../lib/supabase'
 import { formatBahtUnit, formatThaiDate, loanTypeLabel } from '../lib/format'
 import type {
   Contract,
@@ -58,14 +58,14 @@ export function LoanRequestsPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true)
-    const [mRes, ltRes, pRes, reqRes, cRes] = await Promise.all([
-      supabase.from('members').select('*').eq('status', 'active').order('member_no'),
+    const [allMembers, ltRes, pRes, reqRes, cRes] = await Promise.all([
+      fetchAllMembers({ onlyActive: true }),
       supabase.from('loan_types').select('*').eq('is_active', true),
       supabase.from('profiles').select('*').eq('is_active', true).order('full_name'),
       supabase.from('loan_requests').select('*, member:members(*)').order('created_at', { ascending: false }).limit(30),
       supabase.from('contracts').select('*, member:members(*), officer:profiles(*)').eq('status', 'active').order('contract_no'),
     ])
-    setMembers((mRes.data ?? []) as Member[])
+    setMembers(allMembers)
     setLoanTypes((ltRes.data ?? []) as LoanType[])
     setOfficers((pRes.data ?? []) as Profile[])
     setRequests((reqRes.data ?? []) as (LoanRequest & { member?: Member })[])

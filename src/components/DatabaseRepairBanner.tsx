@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Copy, Database, ExternalLink, RotateCw, ChevronDown, ChevronUp } from 'lucide-react'
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Database,
+  ExternalLink,
+  RotateCw,
+  Users,
+} from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { Button, Card } from './ui'
 
@@ -7,7 +16,15 @@ const SUPABASE_SQL_EDITOR_URL =
   'https://supabase.com/dashboard/project/cyzvtjbcmiamjhhczofr/sql/new'
 
 export function DatabaseRepairBanner() {
-  const { schemaMissing, schemaIncomplete, refreshingRoles, refreshUserData, user } = useAuth()
+  const {
+    schemaMissing,
+    schemaIncomplete,
+    memberImportPending,
+    isDevManager,
+    refreshingRoles,
+    refreshUserData,
+    user,
+  } = useAuth()
   const [sqlText, setSqlText] = useState<string>('')
   const [loadingSql, setLoadingSql] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -15,12 +32,26 @@ export function DatabaseRepairBanner() {
   const [showRawBox, setShowRawBox] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
-  const shouldShow = schemaMissing || schemaIncomplete
-  const targetFile = schemaMissing ? '0001_init_schema.sql' : '0002_role_fix.sql'
+  const mode: 'init' | 'repair' | 'members910' | null = schemaMissing
+    ? 'init'
+    : schemaIncomplete
+    ? 'repair'
+    : memberImportPending && isDevManager
+    ? 'members910'
+    : null
+
+  const targetFile =
+    mode === 'init'
+      ? '0001_init_schema.sql'
+      : mode === 'repair'
+      ? '0002_role_fix.sql'
+      : '0003_import_910_members.sql'
 
   useEffect(() => {
-    if (!shouldShow) return
+    if (!mode) return
     let cancelled = false
+    setCopied(false)
+    setCopyError(false)
     setLoadingSql(true)
     fetch(`${import.meta.env.BASE_URL}${targetFile}?v=${Date.now()}`)
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -36,9 +67,9 @@ export function DatabaseRepairBanner() {
     return () => {
       cancelled = true
     }
-  }, [shouldShow, targetFile])
+  }, [mode, targetFile])
 
-  if (!shouldShow) return null
+  if (!mode) return null
 
   const fallbackCopy = (text: string) => {
     try {
@@ -79,30 +110,44 @@ export function DatabaseRepairBanner() {
     }
   }
 
+  const isMembersMode = mode === 'members910'
+
   return (
     <Card className="mb-5 overflow-hidden border-2 border-[#A16207] bg-white shadow-md">
       <div className="bg-gradient-to-r from-[#0F172A] to-[#1E3A8A] px-4 py-3.5 text-white sm:px-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
-            <Database className="h-5 w-5" />
+            {isMembersMode ? <Users className="h-5 w-5" /> : <Database className="h-5 w-5" />}
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">
-              พบสาเหตุที่บทบาท DevManager ยังไม่แสดง
+              {isMembersMode
+                ? 'พร้อมนำเข้าทะเบียนสมาชิกตั้งต้น (910 คน)'
+                : 'พบสาเหตุที่บทบาท DevManager ยังไม่แสดง'}
             </p>
             <h2 className="mt-0.5 text-base font-bold leading-snug sm:text-lg">
-              ชุดคำสั่ง SQL ตอนติดตั้งครั้งแรกถูกตัดครึ่งบนมือถือ
+              {isMembersMode
+                ? 'นำเข้าสมาชิก 910 ราย (เลข 1–1495 และ ส1–ส28)'
+                : 'ชุดคำสั่ง SQL ตอนติดตั้งครั้งแรกถูกตัดครึ่งบนมือถือ'}
             </h2>
           </div>
         </div>
       </div>
 
       <div className="space-y-4 p-4 sm:p-5">
-        <p className="text-sm leading-relaxed text-[#334155]">
-          ฐานข้อมูลมีตารางและสิทธิ์ของ <strong>{user?.email || 'บัญชีคุณ'}</strong> แล้ว
-          แต่ขาดส่วนท้ายของไฟล์ (<strong>RLS Policies, Views และฟังก์ชันระบบ</strong>) ทำให้หน้าเว็บถูกบล็อกการอ่านบทบาท{' '}
-          <strong>กรุณากด 3 ปุ่มด้านล่างตามลำดับ (ใช้เวลาไม่เกิน 30 วินาที):</strong>
-        </p>
+        {isMembersMode ? (
+          <p className="text-sm leading-relaxed text-[#334155]">
+            เตรียมรายชื่อสมาชิกทั้ง <strong>910 คน</strong> (เลขปกติ 892 คน + หมวด <strong>ส1–ส28</strong> อีก 18 คน,
+            สวัสดิการฌาปนกิจปกติทุกคน, ยอดสัจจะเริ่มต้น 0 บาท) พร้อมอัปเกรดฐานข้อมูลให้รองรับรหัสตัวอักษรเรียบร้อยแล้ว{' '}
+            <strong>กด 3 ปุ่มด้านล่างตามลำดับได้เลยครับ:</strong>
+          </p>
+        ) : (
+          <p className="text-sm leading-relaxed text-[#334155]">
+            ฐานข้อมูลมีตารางและสิทธิ์ของ <strong>{user?.email || 'บัญชีคุณ'}</strong> แล้ว
+            แต่ขาดส่วนท้ายของไฟล์ (<strong>RLS Policies, Views และฟังก์ชันระบบ</strong>) ทำให้หน้าเว็บถูกบล็อกการอ่านบทบาท{' '}
+            <strong>กรุณากด 3 ปุ่มด้านล่างตามลำดับ (ใช้เวลาไม่เกิน 30 วินาที):</strong>
+          </p>
+        )}
 
         <div className="grid gap-2.5 sm:grid-cols-3">
           <Button
@@ -119,7 +164,11 @@ export function DatabaseRepairBanner() {
             ) : (
               <>
                 <Copy className="h-4 w-4" />
-                {loadingSql ? 'กำลังเตรียมโค้ด...' : '1. คัดลอก SQL ซ่อมระบบ'}
+                {loadingSql
+                  ? 'กำลังเตรียมโค้ด...'
+                  : isMembersMode
+                  ? '1. คัดลอก SQL สมาชิก 910 คน'
+                  : '1. คัดลอก SQL ซ่อมระบบ'}
               </>
             )}
           </Button>
@@ -141,7 +190,11 @@ export function DatabaseRepairBanner() {
             className="w-full justify-center py-3 text-sm font-semibold"
           >
             <RotateCw className={`h-4 w-4 ${refreshingRoles ? 'animate-spin' : ''}`} />
-            {refreshingRoles ? 'กำลังตรวจสอบ...' : '3. รันแล้ว กดรับสิทธิ์'}
+            {refreshingRoles
+              ? 'กำลังโหลดข้อมูล...'
+              : isMembersMode
+              ? '3. รันแล้ว กดดูสมาชิก 910 คน'
+              : '3. รันแล้ว กดรับสิทธิ์'}
           </Button>
         </div>
 

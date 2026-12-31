@@ -103,7 +103,7 @@ create table if not exists public.business_days (
 
 create table if not exists public.members (
   id uuid primary key default gen_random_uuid(),
-  member_no int not null unique check (member_no > 0),
+  member_no text not null unique check (length(trim(member_no)) > 0),
   prefix text default '',
   full_name text not null,
   nickname text default '',

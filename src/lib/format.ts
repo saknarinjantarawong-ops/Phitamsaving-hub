@@ -126,3 +126,35 @@ export function voidTableLabel(table: string): string {
       return table
   }
 }
+
+/**
+ * Natural sort for member_no:
+ * - Pure numeric IDs first (1, 6, 9, 10, ..., 1495)
+ * - Prefixed IDs next (ส1, ส6, ส8, ส10, ..., ส28) sorted by prefix then numeric suffix
+ */
+export function compareMemberNo(
+  a: string | number | null | undefined,
+  b: string | number | null | undefined
+): number {
+  const sa = String(a ?? '').trim()
+  const sb = String(b ?? '').trim()
+  if (sa === sb) return 0
+
+  const numA = /^\d+$/.test(sa) ? Number(sa) : null
+  const numB = /^\d+$/.test(sb) ? Number(sb) : null
+
+  if (numA !== null && numB !== null) return numA - numB
+  if (numA !== null) return -1
+  if (numB !== null) return 1
+
+  const matchA = sa.match(/^([^\d]+)(\d+)$/)
+  const matchB = sb.match(/^([^\d]+)(\d+)$/)
+  if (matchA && matchB) {
+    const prefixCmp = matchA[1].localeCompare(matchB[1], 'th')
+    if (prefixCmp !== 0) return prefixCmp
+    return Number(matchA[2]) - Number(matchB[2])
+  }
+
+  return sa.localeCompare(sb, 'th', { numeric: true })
+}
+

@@ -97,7 +97,7 @@ export interface BusinessDay {
 
 export interface Member {
   id: string
-  member_no: number
+  member_no: string
   prefix: string
   full_name: string
   nickname: string
@@ -222,13 +222,13 @@ export interface LoanRequest {
 export interface GuarantorLiability {
   guarantee_id: string
   guarantor_member_id: string
-  guarantor_member_no: number
+  guarantor_member_no: string
   guarantor_name: string
   contract_id: string
   contract_no: string
   loan_type_code: string
   borrower_member_id: string
-  borrower_member_no: number
+  borrower_member_no: string
   borrower_name: string
   remaining_principal: number
   borrower_savings_balance: number

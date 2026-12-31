@@ -254,7 +254,7 @@ export function DevManagerPage() {
       skipEmptyLines: true,
       complete: (results) => {
         setCsvHeaders(results.meta.fields ?? [])
-        setCsvPreviewRows(results.data.slice(0, 500))
+        setCsvPreviewRows(results.data)
       },
     })
   }
@@ -265,21 +265,32 @@ export function DevManagerPage() {
     setFeedback(null)
 
     if (csvTarget === 'members') {
-      const rows = csvPreviewRows.map((r) => ({
-        member_no: Number(r.member_no || r['เลขสมาชิก'] || 0),
-        prefix: r.prefix || r['คำนำหน้า'] || '',
-        full_name: (r.full_name || r['ชื่อสกุล'] || r['ชื่อ-สกุล'] || '').trim(),
-        nickname: r.nickname || r['ชื่อเล่น'] || '',
-        phone: r.phone || r['เบอร์โทร'] || '',
-        address: r.address || r['ที่อยู่'] || '',
-        monthly_savings_pledge: Number(r.monthly_savings_pledge || r['สัจจะรายเดือน'] || 0),
-        savings_balance: Number(r.savings_balance || r['สัจจะสะสม'] || 0),
-        cremation_status: r.cremation_status || 'active',
-      })).filter((r) => r.member_no > 0 && r.full_name)
+      const rows = csvPreviewRows
+        .map((r) => ({
+          member_no: String(r.member_no || r['No.'] || r['เลขสมาชิก'] || '').trim(),
+          prefix: (r.prefix || r['คำนำหน้า'] || '').trim(),
+          full_name: (r.full_name || r['ชื่อสกุล'] || r['ชื่อ-สกุล'] || '').trim(),
+          nickname: (r.nickname || r['ชื่อเล่น'] || '').trim(),
+          phone: (r.phone || r['เบอร์โทร'] || '').trim(),
+          address: (r.address || r['ที่อยู่'] || '').trim(),
+          monthly_savings_pledge: Number(r.monthly_savings_pledge || r['สัจจะรายเดือน'] || 0),
+          savings_balance: Number(r.savings_balance || r['สัจจะสะสม'] || 0),
+          cremation_status: r.cremation_status || 'active',
+        }))
+        .filter((r) => r.member_no.length > 0 && r.full_name.length > 0)
 
-      const { error } = await supabase.from('members').upsert(rows, { onConflict: 'member_no' })
+      const chunkSize = 300
+      let importErr: string | null = null
+      for (let i = 0; i < rows.length; i += chunkSize) {
+        const chunk = rows.slice(i, i + chunkSize)
+        const { error } = await supabase.from('members').upsert(chunk, { onConflict: 'member_no' })
+        if (error) {
+          importErr = error.message
+          break
+        }
+      }
       setSubmitting(false)
-      if (error) setFeedback({ type: 'error', text: error.message })
+      if (importErr) setFeedback({ type: 'error', text: importErr })
       else {
         setFeedback({ type: 'success', text: `นำเข้าข้อมูลสมาชิกสำเร็จ ${rows.length} รายการ` })
         setCsvPreviewRows([])

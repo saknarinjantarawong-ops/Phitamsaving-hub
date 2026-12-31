@@ -21,10 +21,11 @@ interface AuthContextValue {
   refreshingRoles: boolean
   schemaMissing: boolean
   schemaIncomplete: boolean
+  memberImportPending: boolean
   authDataError: string | null
   activeBusinessDay: BusinessDay | null
   /** Pre-indexed map of member_no -> active contracts assigned to this officer (built right after login) */
-  myContractIndexByMemberNo: Map<number, (Contract & { unpaidDues: LoanInterestDue[] })[]>
+  myContractIndexByMemberNo: Map<string, (Contract & { unpaidDues: LoanInterestDue[] })[]>
   myIndexLoaded: boolean
   hasRole: (role: AppRole) => boolean
   hasAnyRole: (roles: AppRole[]) => boolean
@@ -54,10 +55,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [refreshingRoles, setRefreshingRoles] = useState(false)
   const [schemaMissing, setSchemaMissing] = useState(false)
   const [schemaIncomplete, setSchemaIncomplete] = useState(false)
+  const [memberImportPending, setMemberImportPending] = useState(false)
   const [authDataError, setAuthDataError] = useState<string | null>(null)
   const [activeBusinessDay, setActiveBusinessDay] = useState<BusinessDay | null>(null)
   const [myContractIndexByMemberNo, setMyContractIndexByMemberNo] = useState<
-    Map<number, (Contract & { unpaidDues: LoanInterestDue[] })[]>
+    Map<string, (Contract & { unpaidDues: LoanInterestDue[] })[]>
   >(new Map())
   const [myIndexLoaded, setMyIndexLoaded] = useState(false)
 
@@ -143,10 +145,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       duesByContract.set(d.contract_id, arr)
     }
 
-    const indexMap = new Map<number, (Contract & { unpaidDues: LoanInterestDue[] })[]>()
+    const indexMap = new Map<string, (Contract & { unpaidDues: LoanInterestDue[] })[]>()
     for (const c of contractList) {
-      const memberNo = c.member?.member_no
-      if (memberNo == null) continue
+      const rawNo = c.member?.member_no
+      if (rawNo == null) continue
+      const memberNo = String(rawNo).trim()
+      if (!memberNo) continue
       const enriched = { ...c, unpaidDues: duesByContract.get(c.id) ?? [] }
       const existing = indexMap.get(memberNo) ?? []
       existing.push(enriched)
@@ -164,6 +168,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         rolesRef.current = []
         setRoles((prev) => (prev.length === 0 ? prev : []))
         setSchemaIncomplete(false)
+        setMemberImportPending(false)
         setAuthDataError(null)
         setActiveBusinessDay(null)
         setMyContractIndexByMemberNo((prev) => (prev.size === 0 ? prev : new Map()))
@@ -172,11 +177,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
-      const [profRes, roleRes, rpcRolesRes, rpcProfRes] = await Promise.all([
+      const [profRes, roleRes, rpcRolesRes, rpcProfRes, memberStatusRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
         supabase.from('user_roles').select('role').eq('user_id', authUser.id),
         supabase.rpc('get_my_roles'),
         supabase.rpc('get_my_profile'),
+        supabase.rpc('get_member_import_status'),
       ])
 
       const isMissingTable = (err: { code?: string; message?: string } | null) =>
@@ -185,6 +191,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (isMissingTable(profRes.error) || isMissingTable(roleRes.error)) {
         setSchemaMissing(true)
         setSchemaIncomplete(true)
+        setMemberImportPending(true)
         setAuthDataError(null)
         setLoading(false)
         return
@@ -202,6 +209,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const missingRepairRpc = isMissingFn(rpcRolesRes.error)
       setSchemaIncomplete(missingRepairRpc)
+
+      const missingMemberImport =
+        isMissingFn(memberStatusRes.error) ||
+        Boolean(
+          !memberStatusRes.error &&
+            memberStatusRes.data &&
+            typeof memberStatusRes.data === 'object' &&
+            (memberStatusRes.data as { ready?: boolean; count?: number }).count === 0
+        )
+      setMemberImportPending(missingMemberImport)
 
       const errors: string[] = []
       if (profRes.error) errors.push(`[profiles] ${profRes.error.message}`)
@@ -342,6 +359,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       refreshingRoles,
       schemaMissing,
       schemaIncomplete,
+      memberImportPending,
       authDataError,
       activeBusinessDay,
       myContractIndexByMemberNo,
@@ -371,6 +389,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       refreshingRoles,
       schemaMissing,
       schemaIncomplete,
+      memberImportPending,
       authDataError,
       activeBusinessDay,
       myContractIndexByMemberNo,

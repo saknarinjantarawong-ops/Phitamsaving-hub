@@ -10,7 +10,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { supabase } from '../lib/supabase'
+import { fetchAllMembers, supabase } from '../lib/supabase'
 import { formatBaht, formatBahtUnit, formatThaiDate } from '../lib/format'
 import type {
   CremationPayment,
@@ -55,13 +55,12 @@ export function SavingsPage() {
   const loadData = useCallback(async () => {
     if (!user) return
     setLoading(true)
-    let mq = supabase.from('members').select('*').eq('status', 'active').order('member_no', { ascending: true })
-    if (!isDevManager && !isExecutive) {
-      mq = mq.eq('savings_officer_id', user.id)
-    }
 
-    const [mRes, txRes, pwRes] = await Promise.all([
-      mq,
+    const [allMembers, txRes, pwRes] = await Promise.all([
+      fetchAllMembers({
+        onlyActive: true,
+        savingsOfficerId: !isDevManager && !isExecutive ? user.id : null,
+      }),
       supabase
         .from('savings_transactions')
         .select('*')
@@ -74,7 +73,7 @@ export function SavingsPage() {
         .limit(20),
     ])
 
-    setMembers((mRes.data ?? []) as Member[])
+    setMembers(allMembers)
     setTransactions((txRes.data ?? []) as SavingsTransaction[])
     setWithdrawals((pwRes.data ?? []) as (PartialWithdrawalRequest & { member?: Member })[])
 
