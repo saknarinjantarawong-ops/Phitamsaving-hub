@@ -142,9 +142,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (authUser: User | null) => {
       if (!authUser) {
         setProfile(null)
-        setRoles([])
+        setRoles((prev) => (prev.length === 0 ? prev : []))
         setActiveBusinessDay(null)
-        setMyContractIndexByMemberNo(new Map())
+        setMyContractIndexByMemberNo((prev) => (prev.size === 0 ? prev : new Map()))
         setMyIndexLoaded(false)
         setLoading(false)
         return
@@ -171,7 +171,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ])
       setLoading(false)
     },
-    [refreshActiveBusinessDay, refreshMyContractIndex]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [refreshActiveBusinessDay]
   )
 
   useEffect(() => {
@@ -194,7 +195,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       mounted = false
       sub.subscription.unsubscribe()
     }
-  }, [loadUserData])
+    // Run auth listener once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const signIn = useCallback(async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
