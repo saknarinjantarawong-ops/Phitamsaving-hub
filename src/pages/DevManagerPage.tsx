@@ -10,6 +10,7 @@ import {
   UserPlus,
   Undo2,
   XCircle,
+  Zap,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -39,12 +40,13 @@ import {
   PageHeader,
   Spinner,
 } from '../components/ui'
+import { DevAutoUpdaterPanel } from '../components/DevAutoUpdaterPanel'
 
-type TabKey = 'users' | 'bday' | 'rates' | 'voids' | 'csv' | 'audit'
+type TabKey = 'autoupdate' | 'users' | 'bday' | 'rates' | 'voids' | 'csv' | 'audit'
 
 export function DevManagerPage() {
   const { refreshActiveBusinessDay, refreshMyContractIndex } = useAuth()
-  const [tab, setTab] = useState<TabKey>('bday')
+  const [tab, setTab] = useState<TabKey>('autoupdate')
   const [loading, setLoading] = useState(true)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
@@ -305,6 +307,7 @@ export function DevManagerPage() {
   }
 
   const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
+    { key: 'autoupdate', label: 'อัปเดตอัตโนมัติ (1 คลิก)', icon: <Zap className="h-4 w-4 text-amber-500" /> },
     { key: 'bday', label: 'วันทำการ & ฌาปนกิจ', icon: <CalendarClock className="h-4 w-4" /> },
     { key: 'users', label: 'บัญชี & บทบาท', icon: <UserPlus className="h-4 w-4" /> },
     { key: 'voids', label: `อนุมัติ Void (${voidRequests.filter((v) => v.status === 'pending').length})`, icon: <Undo2 className="h-4 w-4" /> },
@@ -319,7 +322,7 @@ export function DevManagerPage() {
     <div className="space-y-5">
       <PageHeader
         title="จัดการระบบ (DevManager)"
-        subtitle="ตั้งค่ากลุ่ม รอบวันทำการ ฌาปนกิจ บัญชีผู้ใช้ อนุมัติ Void และ Audit Log"
+        subtitle="อัปเดตระบบอัตโนมัติ 1 คลิก • รอบวันทำการ ฌาปนกิจ บัญชีผู้ใช้ อนุมัติ Void และ Audit Log"
       />
 
       {feedback && (
@@ -344,6 +347,9 @@ export function DevManagerPage() {
           </button>
         ))}
       </div>
+
+      {/* TAB: 1-Click Auto Updater & Direct Sync */}
+      {tab === 'autoupdate' && <DevAutoUpdaterPanel onAfterRun={loadAll} />}
 
       {/* TAB: Business Days & Cremation */}
       {tab === 'bday' && (

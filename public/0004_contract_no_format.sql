@@ -202,8 +202,3 @@ $$;
 grant execute on function public.review_loan_request(uuid, text, text) to authenticated;
 
 notify pgrst, 'reload schema';
-
-select
-  'อัปเดตรูปแบบเลขที่สัญญาสำเร็จ' as status,
-  public.format_contract_no('359', 3, 2569) as example_359,
-  public.format_contract_no('ส1', 3, 2569) as example_s1;
