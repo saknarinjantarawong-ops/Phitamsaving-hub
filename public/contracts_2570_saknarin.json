@@ -1,0 +1,2643 @@
+[
+  {
+    "member_no": "9",
+    "borrower_name": "นาง วรรณา สุขมี",
+    "raw_contract_no": "9-12/68",
+    "contract_no": "9-12/68",
+    "principal_amount": 97000.0,
+    "remaining_principal": 97000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-12-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "13",
+    "borrower_name": "นาง ประดับ รักษ์สุวรรณ",
+    "raw_contract_no": "13-3/68",
+    "contract_no": "13-03/68",
+    "principal_amount": 28500.0,
+    "remaining_principal": 24500.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "20",
+    "borrower_name": "นาง สมศรี ศรีษา",
+    "raw_contract_no": "20-3/68",
+    "contract_no": "20-03/68",
+    "principal_amount": 9000.0,
+    "remaining_principal": 9000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "27",
+    "borrower_name": "นาง แบบ พฤกษมาศ",
+    "raw_contract_no": "27-5/69",
+    "contract_no": "27-05/69",
+    "principal_amount": 9000.0,
+    "remaining_principal": 5000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "35",
+    "borrower_name": "นาง สมใจ ถวาย",
+    "raw_contract_no": "35-4/67",
+    "contract_no": "35-04/67",
+    "principal_amount": 36000.0,
+    "remaining_principal": 36000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "36",
+    "borrower_name": "นาง มณเฑียร เมืองไทย",
+    "raw_contract_no": "36-9/68",
+    "contract_no": "36-09/68",
+    "principal_amount": 25000.0,
+    "remaining_principal": 25000.0,
+    "guarantor_member_nos": [
+      "9",
+      "1384"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "37",
+    "borrower_name": "นาง นภาภรณ์ เมืองสุวรรณ์",
+    "raw_contract_no": "37-10/68",
+    "contract_no": "37-10/68",
+    "principal_amount": 45000.0,
+    "remaining_principal": 45000.0,
+    "guarantor_member_nos": [
+      "10",
+      "1359"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "53",
+    "borrower_name": "นาง อรชร สุทธิรักษ์",
+    "raw_contract_no": "53-9/68",
+    "contract_no": "53-09/68",
+    "principal_amount": 48000.0,
+    "remaining_principal": 44000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "74",
+    "borrower_name": "นาย เสริมศักดิ์ ราชประดิษฐ์",
+    "raw_contract_no": "74-10/68",
+    "contract_no": "74-10/68",
+    "principal_amount": 52000.0,
+    "remaining_principal": 35000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "90",
+    "borrower_name": "นาง วิลาวรรณ สุขมี",
+    "raw_contract_no": "90-1/69",
+    "contract_no": "90-01/69",
+    "principal_amount": 70000.0,
+    "remaining_principal": 69100.0,
+    "guarantor_member_nos": [
+      "9",
+      "472"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "92",
+    "borrower_name": "นาง วราภรณ์ พรหมอินทร์",
+    "raw_contract_no": "92-12/68",
+    "contract_no": "92-12/68",
+    "principal_amount": 106000.0,
+    "remaining_principal": 106000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-12-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "96",
+    "borrower_name": "นาย สุวิทย์ สุทธิรักษ์",
+    "raw_contract_no": "96-10/68",
+    "contract_no": "96-10/68",
+    "principal_amount": 11000.0,
+    "remaining_principal": 11000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "120",
+    "borrower_name": "นาง สุณี ราชประดิษฐ",
+    "raw_contract_no": "120-9/65",
+    "contract_no": "120-09/65",
+    "principal_amount": 39000.0,
+    "remaining_principal": 32000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "122",
+    "borrower_name": "นาง อรพินทร์ สวัสดิรักษา",
+    "raw_contract_no": "122-4/67",
+    "contract_no": "122-04/67",
+    "principal_amount": 83000.0,
+    "remaining_principal": 83000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "136",
+    "borrower_name": "นาง เหี้ยง คงบุรี",
+    "raw_contract_no": "136-5/69",
+    "contract_no": "136-05/69",
+    "principal_amount": 6000.0,
+    "remaining_principal": 6000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "143",
+    "borrower_name": "นาง รอบ คีรีทอง",
+    "raw_contract_no": "143-4/67",
+    "contract_no": "143-04/67",
+    "principal_amount": 13000.0,
+    "remaining_principal": 12500.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "144",
+    "borrower_name": "นาง สุดใจ สินตุ้น",
+    "raw_contract_no": "144-9/69",
+    "contract_no": "144-09/69",
+    "principal_amount": 30000.0,
+    "remaining_principal": 29000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "152",
+    "borrower_name": "นาย สุพจน์ เพชรชนะ",
+    "raw_contract_no": "152-5/69",
+    "contract_no": "152-05/69",
+    "principal_amount": 25000.0,
+    "remaining_principal": 25000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "164",
+    "borrower_name": "นาง ประนอม เกริกไกรวุฒิกุล",
+    "raw_contract_no": "164-5/69",
+    "contract_no": "164-05/69",
+    "principal_amount": 15000.0,
+    "remaining_principal": 15000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "171",
+    "borrower_name": "นาย วินัย จุลบล",
+    "raw_contract_no": "171-3/68",
+    "contract_no": "171-03/68",
+    "principal_amount": 27000.0,
+    "remaining_principal": 27000.0,
+    "guarantor_member_nos": [
+      "1275",
+      "1231"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "192",
+    "borrower_name": "นาง ธมนต์ภัทร บุญปก",
+    "raw_contract_no": "192-9/68",
+    "contract_no": "192-09/68",
+    "principal_amount": 50000.0,
+    "remaining_principal": 50000.0,
+    "guarantor_member_nos": [
+      "1199"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "192",
+    "borrower_name": "นาง ธมนต์ภัทร บุญปก",
+    "raw_contract_no": "192-1/66",
+    "contract_no": "192-01/66",
+    "principal_amount": 54000.0,
+    "remaining_principal": 54000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2023-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "205",
+    "borrower_name": "นาง อุไรวรรณ สังข์ทอง",
+    "raw_contract_no": "205-2/62",
+    "contract_no": "205-02/62",
+    "principal_amount": 31600.0,
+    "remaining_principal": 31600.0,
+    "guarantor_member_nos": [
+      "500",
+      "730"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2019-02-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "235",
+    "borrower_name": "นาย สมหมาย บุญปก",
+    "raw_contract_no": "235-1/66",
+    "contract_no": "235-01/66",
+    "principal_amount": 51000.0,
+    "remaining_principal": 51000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2023-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "237",
+    "borrower_name": "นาย สนธยา สุขมี",
+    "raw_contract_no": "237-10/68",
+    "contract_no": "237-10/68",
+    "principal_amount": 34000.0,
+    "remaining_principal": 34000.0,
+    "guarantor_member_nos": [
+      "37",
+      "1092"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "241",
+    "borrower_name": "นาย วรเมธ เพชรประพันธ์",
+    "raw_contract_no": "241-5/68",
+    "contract_no": "241-05/68",
+    "principal_amount": 56000.0,
+    "remaining_principal": 42000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "245",
+    "borrower_name": "นาย ประเด็น โอยสวัสดิ์",
+    "raw_contract_no": "245-1/61",
+    "contract_no": "245-01/61",
+    "principal_amount": 100000.0,
+    "remaining_principal": 100000.0,
+    "guarantor_member_nos": [
+      "1068"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2018-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "249",
+    "borrower_name": "นาง อรุณี ถวาย",
+    "raw_contract_no": "249-7/67",
+    "contract_no": "249-07/67",
+    "principal_amount": 12000.0,
+    "remaining_principal": 12000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-07-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "257",
+    "borrower_name": "นางสาว ปริญดา เกริกไกรวุฒิกุล",
+    "raw_contract_no": "257-9/69",
+    "contract_no": "257-09/69",
+    "principal_amount": 15000.0,
+    "remaining_principal": 15000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "278",
+    "borrower_name": "นาง นิเวศ สวัสดิ์",
+    "raw_contract_no": "278-4/67",
+    "contract_no": "278-04/67",
+    "principal_amount": 10000.0,
+    "remaining_principal": 5000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "283",
+    "borrower_name": "นางสาว นฤมล มณี",
+    "raw_contract_no": "283-6/65",
+    "contract_no": "283-06/65",
+    "principal_amount": 27000.0,
+    "remaining_principal": 27000.0,
+    "guarantor_member_nos": [
+      "299",
+      "1167"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "294",
+    "borrower_name": "นาง อุมาพร เพ็งสิงห์",
+    "raw_contract_no": "294-9/68",
+    "contract_no": "294-09/68",
+    "principal_amount": 160000.0,
+    "remaining_principal": 140000.0,
+    "guarantor_member_nos": [
+      "1008",
+      "317"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "299",
+    "borrower_name": "นาย โกวิทย์ มณี",
+    "raw_contract_no": "299-9/64",
+    "contract_no": "299-09/64",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [
+      "996",
+      "283"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2021-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "311",
+    "borrower_name": "นาง วันเพ็ญ มณี",
+    "raw_contract_no": "311-11/61",
+    "contract_no": "311-11/61",
+    "principal_amount": 11000.0,
+    "remaining_principal": 11000.0,
+    "guarantor_member_nos": [
+      "878"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2018-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "317",
+    "borrower_name": "นาย ศิริ โฆษะ",
+    "raw_contract_no": "317-9/65",
+    "contract_no": "317-09/65",
+    "principal_amount": 55000.0,
+    "remaining_principal": 55000.0,
+    "guarantor_member_nos": [
+      "284",
+      "688"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "320",
+    "borrower_name": "นาง อ้อยใจ มณี",
+    "raw_contract_no": "320-5/61",
+    "contract_no": "320-05/61",
+    "principal_amount": 9000.0,
+    "remaining_principal": 9000.0,
+    "guarantor_member_nos": [
+      "262"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2018-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "327",
+    "borrower_name": "นางสาว ณพัชชนันต์ เดชทิม",
+    "raw_contract_no": "327-9/65",
+    "contract_no": "327-09/65",
+    "principal_amount": 18000.0,
+    "remaining_principal": 16500.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "343",
+    "borrower_name": "นาย ธราเทพ สุขมี",
+    "raw_contract_no": "343-1/67",
+    "contract_no": "343-01/67",
+    "principal_amount": 24000.0,
+    "remaining_principal": 24000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "359",
+    "borrower_name": "นาย ศักดิ์นรินทร์ จันทรวงศ์",
+    "raw_contract_no": "359-6/65",
+    "contract_no": "359-06/65",
+    "principal_amount": 150000.0,
+    "remaining_principal": 150000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "362",
+    "borrower_name": "นาย วีรชาต พรหมสุข",
+    "raw_contract_no": "362-1/60",
+    "contract_no": "362-01/60",
+    "principal_amount": 6800.0,
+    "remaining_principal": 6800.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2017-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "390",
+    "borrower_name": "นางสาว พัชรี เชาวลิต",
+    "raw_contract_no": "390-10/63",
+    "contract_no": "390-10/63",
+    "principal_amount": 80000.0,
+    "remaining_principal": 80000.0,
+    "guarantor_member_nos": [
+      "1033"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2020-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "398",
+    "borrower_name": "นาย มีศักดิ์ สุขมี",
+    "raw_contract_no": "398-5/69",
+    "contract_no": "398-05/69",
+    "principal_amount": 13000.0,
+    "remaining_principal": 13000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "404",
+    "borrower_name": "นาง บุปผา ละม้าย",
+    "raw_contract_no": "404-9/66",
+    "contract_no": "404-09/66",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2023-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "437",
+    "borrower_name": "นาง วิลาวัลย์ จรรยาดี",
+    "raw_contract_no": "437-1/60",
+    "contract_no": "437-01/60",
+    "principal_amount": 44500.0,
+    "remaining_principal": 44500.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2017-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "447",
+    "borrower_name": "นาง ปวริษา แก้วเกิด",
+    "raw_contract_no": "447-5/69",
+    "contract_no": "447-05/69",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "448",
+    "borrower_name": "นาง มาลี กงแก้ว",
+    "raw_contract_no": "448-5/69",
+    "contract_no": "448-05/69",
+    "principal_amount": 7000.0,
+    "remaining_principal": 7000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "449",
+    "borrower_name": "นางสาว สุนิษา กงแก้ว",
+    "raw_contract_no": "449-5/68",
+    "contract_no": "449-05/68",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "472",
+    "borrower_name": "นาย เสริมศักดิ์ แซ่ก่วน",
+    "raw_contract_no": "472-12/68",
+    "contract_no": "472-12/68",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [
+      "725"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-12-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "474",
+    "borrower_name": "นาย ยุทธพล จีบโจง",
+    "raw_contract_no": "474-10/68",
+    "contract_no": "474-10/68",
+    "principal_amount": 98000.0,
+    "remaining_principal": 86000.0,
+    "guarantor_member_nos": [
+      "1061",
+      "484"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "489",
+    "borrower_name": "นาง เกษร แก้ววีด",
+    "raw_contract_no": "489-11/69",
+    "contract_no": "489-11/69",
+    "principal_amount": 60000.0,
+    "remaining_principal": 60000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "494",
+    "borrower_name": "นาง จิราวรรณ สินตุ้น",
+    "raw_contract_no": "494-4/67",
+    "contract_no": "494-04/67",
+    "principal_amount": 18200.0,
+    "remaining_principal": 15200.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "496",
+    "borrower_name": "นาง วรรณา จันทรวงศ์",
+    "raw_contract_no": "496-5/69",
+    "contract_no": "496-05/69",
+    "principal_amount": 50000.0,
+    "remaining_principal": 39000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "504",
+    "borrower_name": "นาง บุญเจือ ถวาย",
+    "raw_contract_no": "504-3/68",
+    "contract_no": "504-03/68",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "506",
+    "borrower_name": "นาย ปิยทัศน์ เกริกไกรวุฒิกุล",
+    "raw_contract_no": "506-5/69",
+    "contract_no": "506-05/69",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "514",
+    "borrower_name": "นาย วิชัย เมืองไทย",
+    "raw_contract_no": "514-11/61",
+    "contract_no": "514-11/61",
+    "principal_amount": 5000.0,
+    "remaining_principal": 5000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2018-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "524",
+    "borrower_name": "นาย พิชญะ ดำสร",
+    "raw_contract_no": "524-9/68",
+    "contract_no": "524-09/68",
+    "principal_amount": 20000.0,
+    "remaining_principal": 12000.0,
+    "guarantor_member_nos": [
+      "145"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "538",
+    "borrower_name": "นาย ศุภชัย คงสนิท",
+    "raw_contract_no": "538-10/68",
+    "contract_no": "538-10/68",
+    "principal_amount": 70000.0,
+    "remaining_principal": 68000.0,
+    "guarantor_member_nos": [
+      "981",
+      "333"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "544",
+    "borrower_name": "นาย บุญโชติ สินตุ้น",
+    "raw_contract_no": "544-4/65",
+    "contract_no": "544-04/65",
+    "principal_amount": 8000.0,
+    "remaining_principal": 8000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "559",
+    "borrower_name": "นาง วาสนา คงสนิท",
+    "raw_contract_no": "559-10/68",
+    "contract_no": "559-10/68",
+    "principal_amount": 149000.0,
+    "remaining_principal": 74000.0,
+    "guarantor_member_nos": [
+      "351",
+      "101"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "561",
+    "borrower_name": "นาง ราตรี อยู่ทอง",
+    "raw_contract_no": "561-10/68",
+    "contract_no": "561-10/68",
+    "principal_amount": 10000.0,
+    "remaining_principal": 9000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "570",
+    "borrower_name": "นาย ปฏิภาณ แก้วเกิด",
+    "raw_contract_no": "570-7/67",
+    "contract_no": "570-07/67",
+    "principal_amount": 5000.0,
+    "remaining_principal": 5000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-07-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "609",
+    "borrower_name": "นาง ถาวร นาคเลิศ",
+    "raw_contract_no": "609-6/64",
+    "contract_no": "609-06/64",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [
+      "610",
+      "1051"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2021-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "618",
+    "borrower_name": "นางสาว วาสนา สุทธิรักษ์",
+    "raw_contract_no": "618-4/67",
+    "contract_no": "618-04/67",
+    "principal_amount": 60000.0,
+    "remaining_principal": 60000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "618",
+    "borrower_name": "นางสาว วาสนา สุทธิรักษ์",
+    "raw_contract_no": "618-1/66",
+    "contract_no": "618-01/66",
+    "principal_amount": 50000.0,
+    "remaining_principal": 50000.0,
+    "guarantor_member_nos": [
+      "1076"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2023-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "619",
+    "borrower_name": "นาย ยงยุทธ สุทธิรักษ์",
+    "raw_contract_no": "619-5/69",
+    "contract_no": "619-05/69",
+    "principal_amount": 100000.0,
+    "remaining_principal": 100000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "633",
+    "borrower_name": "นาย สุจิน สุขมี",
+    "raw_contract_no": "633-4/67",
+    "contract_no": "633-04/67",
+    "principal_amount": 14000.0,
+    "remaining_principal": 13500.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "639",
+    "borrower_name": "นาย อานัส สุทธิรักษ์",
+    "raw_contract_no": "639-4/67",
+    "contract_no": "639-04/67",
+    "principal_amount": 7000.0,
+    "remaining_principal": 6000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "668",
+    "borrower_name": "นาย ชัยวัฒน์ ถวาย",
+    "raw_contract_no": "668-9/68",
+    "contract_no": "668-09/68",
+    "principal_amount": 4000.0,
+    "remaining_principal": 3500.0,
+    "guarantor_member_nos": [
+      "561",
+      "414"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "708",
+    "borrower_name": "นาย สราวุธ แซ่งิ้ว",
+    "raw_contract_no": "708-6/65",
+    "contract_no": "708-06/65",
+    "principal_amount": 29000.0,
+    "remaining_principal": 29000.0,
+    "guarantor_member_nos": [
+      "1012",
+      "730"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "724",
+    "borrower_name": "นาย ประเสริฐ สุวรรณโน",
+    "raw_contract_no": "724-9/68",
+    "contract_no": "724-09/68",
+    "principal_amount": 29500.0,
+    "remaining_principal": 27500.0,
+    "guarantor_member_nos": [
+      "101",
+      "1362"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "725",
+    "borrower_name": "นางสาว วิลาวรรณ เมืองไทย",
+    "raw_contract_no": "725-5/61",
+    "contract_no": "725-05/61",
+    "principal_amount": 63000.0,
+    "remaining_principal": 63000.0,
+    "guarantor_member_nos": [
+      "36",
+      "847"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2018-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "730",
+    "borrower_name": "นาง วิไลลักษณ์ ราชมุณี",
+    "raw_contract_no": "730-6/65",
+    "contract_no": "730-06/65",
+    "principal_amount": 25000.0,
+    "remaining_principal": 25000.0,
+    "guarantor_member_nos": [
+      "1393",
+      "664"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "737",
+    "borrower_name": "นาย สุเชษ สวัสดิรักษา",
+    "raw_contract_no": "737-4/67",
+    "contract_no": "737-04/67",
+    "principal_amount": 78000.0,
+    "remaining_principal": 78000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "738",
+    "borrower_name": "นาย พงศธร สวัสดิรักษา",
+    "raw_contract_no": "738-4/67",
+    "contract_no": "738-04/67",
+    "principal_amount": 78000.0,
+    "remaining_principal": 78000.0,
+    "guarantor_member_nos": [
+      "1169"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "751",
+    "borrower_name": "นาย วัลลภ มีสุข",
+    "raw_contract_no": "751-10/68",
+    "contract_no": "751-10/68",
+    "principal_amount": 10000.0,
+    "remaining_principal": 8000.0,
+    "guarantor_member_nos": [
+      "345",
+      "101"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "756",
+    "borrower_name": "นาย ศักดา พรหมเมือง",
+    "raw_contract_no": "756-9/66",
+    "contract_no": "756-09/66",
+    "principal_amount": 44000.0,
+    "remaining_principal": 44000.0,
+    "guarantor_member_nos": [
+      "493",
+      "706"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2023-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "787",
+    "borrower_name": "นาย ปรีชา เชาวลิต",
+    "raw_contract_no": "787-4/65",
+    "contract_no": "787-04/65",
+    "principal_amount": 7500.0,
+    "remaining_principal": 7500.0,
+    "guarantor_member_nos": [
+      "216",
+      "1062"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "791",
+    "borrower_name": "นางสาว สุธาพร สินตุ้น",
+    "raw_contract_no": "791-8/67",
+    "contract_no": "791-08/67",
+    "principal_amount": 12000.0,
+    "remaining_principal": 12000.0,
+    "guarantor_member_nos": [
+      "1342"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "798",
+    "borrower_name": "นาย พนา หีมหวัง",
+    "raw_contract_no": "798-6/65",
+    "contract_no": "798-06/65",
+    "principal_amount": 10000.0,
+    "remaining_principal": 9000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "806",
+    "borrower_name": "นาย ภูวนัตท์ หนูดวง",
+    "raw_contract_no": "806-6/65",
+    "contract_no": "806-06/65",
+    "principal_amount": 25200.0,
+    "remaining_principal": 23000.0,
+    "guarantor_member_nos": [
+      "1030"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "819",
+    "borrower_name": "นาย ณรงค์ จันทรวงศ์",
+    "raw_contract_no": "819-6/65",
+    "contract_no": "819-06/65",
+    "principal_amount": 100000.0,
+    "remaining_principal": 100000.0,
+    "guarantor_member_nos": [
+      "253"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "823",
+    "borrower_name": "นาง อารมณ์ เดชคุ้ม",
+    "raw_contract_no": "823-9/68",
+    "contract_no": "823-09/68",
+    "principal_amount": 115000.0,
+    "remaining_principal": 105500.0,
+    "guarantor_member_nos": [
+      "904",
+      "1427"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "826",
+    "borrower_name": "นาง กลอยใจ สินตุ้น",
+    "raw_contract_no": "826-5/69",
+    "contract_no": "826-05/69",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "841",
+    "borrower_name": "นาย วิชิต อภิวันท์",
+    "raw_contract_no": "841-5/68",
+    "contract_no": "841-05/68",
+    "principal_amount": 18000.0,
+    "remaining_principal": 18000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "843",
+    "borrower_name": "นาง นงเยาว์ เพชรประพันธ์",
+    "raw_contract_no": "843-5/69",
+    "contract_no": "843-05/69",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "851",
+    "borrower_name": "นางสาว ธนัชชา ยกแก้ว",
+    "raw_contract_no": "851-2/64",
+    "contract_no": "851-02/64",
+    "principal_amount": 6000.0,
+    "remaining_principal": 5500.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2021-02-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "860",
+    "borrower_name": "นาย วิโรจน์ ศรีเปาระยะ",
+    "raw_contract_no": "860-3/68",
+    "contract_no": "860-03/68",
+    "principal_amount": 40000.0,
+    "remaining_principal": 40000.0,
+    "guarantor_member_nos": [
+      "618",
+      "403"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "877",
+    "borrower_name": "นาย พีระยุทธ มณี",
+    "raw_contract_no": "877-4/65",
+    "contract_no": "877-04/65",
+    "principal_amount": 40000.0,
+    "remaining_principal": 40000.0,
+    "guarantor_member_nos": [
+      "1043",
+      "597"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "880",
+    "borrower_name": "นาย ศักดิ์รพี โชติพันธ์",
+    "raw_contract_no": "880-2/69",
+    "contract_no": "880-02/69",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [
+      "1137",
+      "965"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-02-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "883",
+    "borrower_name": "นาย พีระพงศ์ ชัยแก้ว",
+    "raw_contract_no": "883-7/67",
+    "contract_no": "883-07/67",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [
+      "545"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-07-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "898",
+    "borrower_name": "นางสาว ธนิดา คงชนะ",
+    "raw_contract_no": "898-10/68",
+    "contract_no": "898-10/68",
+    "principal_amount": 39000.0,
+    "remaining_principal": 34000.0,
+    "guarantor_member_nos": [
+      "121",
+      "203"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "905",
+    "borrower_name": "นาย รอนณรงค์ พฤกษกล่ำมาศ",
+    "raw_contract_no": "905-7/67",
+    "contract_no": "905-07/67",
+    "principal_amount": 100000.0,
+    "remaining_principal": 97500.0,
+    "guarantor_member_nos": [
+      "403"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-07-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "905",
+    "borrower_name": "นาย รอนณรงค์ พฤกษกล่ำมาศ",
+    "raw_contract_no": "905-5/68",
+    "contract_no": "905-05/68",
+    "principal_amount": 46000.0,
+    "remaining_principal": 45500.0,
+    "guarantor_member_nos": [
+      "521",
+      "1473"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "910",
+    "borrower_name": "นางสาว อุมาภรณ์ บุญชูช่วย",
+    "raw_contract_no": "910-6/65",
+    "contract_no": "910-06/65",
+    "principal_amount": 25000.0,
+    "remaining_principal": 25000.0,
+    "guarantor_member_nos": [
+      "497",
+      "1230"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "913",
+    "borrower_name": "นางสาว ธิดาพัฒน์ พรหมพะเนาว์",
+    "raw_contract_no": "913-9/68",
+    "contract_no": "913-09/68",
+    "principal_amount": 4000.0,
+    "remaining_principal": 3500.0,
+    "guarantor_member_nos": [
+      "561",
+      "414"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "915",
+    "borrower_name": "นาง อำพร วุฒิพงค์",
+    "raw_contract_no": "915-1/60",
+    "contract_no": "915-01/60",
+    "principal_amount": 13100.0,
+    "remaining_principal": 13100.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2017-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "943",
+    "borrower_name": "นาง ระดารัตน์ เพชรประพันธ์",
+    "raw_contract_no": "943-9/62",
+    "contract_no": "943-09/62",
+    "principal_amount": 115200.0,
+    "remaining_principal": 115200.0,
+    "guarantor_member_nos": [
+      "1292",
+      "1149"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2019-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "947",
+    "borrower_name": "นาย วิชัย เถื่อนสันเที่ย",
+    "raw_contract_no": "947-7/67",
+    "contract_no": "947-07/67",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [
+      "9"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-07-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "953",
+    "borrower_name": "นาย ศุภณัฐ จุลภักดี",
+    "raw_contract_no": "953-1/66",
+    "contract_no": "953-01/66",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [
+      "1347",
+      "101"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2023-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "960",
+    "borrower_name": "นาย พงศธร โอยสวัสดิ์",
+    "raw_contract_no": "960-9/68",
+    "contract_no": "960-09/68",
+    "principal_amount": 70000.0,
+    "remaining_principal": 48500.0,
+    "guarantor_member_nos": [
+      "1137",
+      "1295"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "961",
+    "borrower_name": "นางสาว ปรียา รักษ์สุวรรณ",
+    "raw_contract_no": "961-5/69",
+    "contract_no": "961-05/69",
+    "principal_amount": 6000.0,
+    "remaining_principal": 4500.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "988",
+    "borrower_name": "เด็กชาย ปกรณ์เกียรติ เพชรประพันธ์",
+    "raw_contract_no": "988-9/69",
+    "contract_no": "988-09/69",
+    "principal_amount": 60000.0,
+    "remaining_principal": 60000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "990",
+    "borrower_name": "นาย สุชาติ สินตุ้น",
+    "raw_contract_no": "990-8/67",
+    "contract_no": "990-08/67",
+    "principal_amount": 50000.0,
+    "remaining_principal": 50000.0,
+    "guarantor_member_nos": [
+      "135"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "994",
+    "borrower_name": "นาย พงศกร ธรรมโชติ",
+    "raw_contract_no": "994-4/65",
+    "contract_no": "994-04/65",
+    "principal_amount": 12000.0,
+    "remaining_principal": 12000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1000",
+    "borrower_name": "นางสาว แก้วตา อุปลา",
+    "raw_contract_no": "1000-10/68",
+    "contract_no": "1000-10/68",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [
+      "1274"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-10-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1014",
+    "borrower_name": "นางสาว นุศรา คงสนิท",
+    "raw_contract_no": "1014-11/69",
+    "contract_no": "1014-11/69",
+    "principal_amount": 20000.0,
+    "remaining_principal": 19700.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1051",
+    "borrower_name": "นาย สมพงศ์ ศิริคุณ",
+    "raw_contract_no": "1051-6/65",
+    "contract_no": "1051-06/65",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [
+      "350",
+      "609"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1055",
+    "borrower_name": "นางสาว อังศุมา ราชประดิษฐ์",
+    "raw_contract_no": "1055-11/69",
+    "contract_no": "1055-11/69",
+    "principal_amount": 50000.0,
+    "remaining_principal": 50000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1066",
+    "borrower_name": "นาง สุพร เพชรประพันธ์",
+    "raw_contract_no": "1066-11/69",
+    "contract_no": "1066-11/69",
+    "principal_amount": 70000.0,
+    "remaining_principal": 70000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1068",
+    "borrower_name": "นาง อารีย์ โอยสวัสดิ์",
+    "raw_contract_no": "1068-2/64",
+    "contract_no": "1068-02/64",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [
+      "245",
+      "1198"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2021-02-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1072",
+    "borrower_name": "นาย ประมง แก้วเกิด",
+    "raw_contract_no": "1072-11/69",
+    "contract_no": "1072-11/69",
+    "principal_amount": 12000.0,
+    "remaining_principal": 12000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1075",
+    "borrower_name": "นาย สมชาย ชุบทอง",
+    "raw_contract_no": "1075-7/67",
+    "contract_no": "1075-07/67",
+    "principal_amount": 50000.0,
+    "remaining_principal": 50000.0,
+    "guarantor_member_nos": [
+      "618"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-07-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1076",
+    "borrower_name": "นางสาว ธัญกมล เทพบุตร",
+    "raw_contract_no": "1076-9/64",
+    "contract_no": "1076-09/64",
+    "principal_amount": 78000.0,
+    "remaining_principal": 78000.0,
+    "guarantor_member_nos": [
+      "1206"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2021-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1076",
+    "borrower_name": "นางสาว ธัญกมล เทพบุตร",
+    "raw_contract_no": "1076-8/67",
+    "contract_no": "1076-08/67",
+    "principal_amount": 70000.0,
+    "remaining_principal": 70000.0,
+    "guarantor_member_nos": [
+      "618"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1077",
+    "borrower_name": "นาย สราวุธ สำเนาการ",
+    "raw_contract_no": "1077-5/69",
+    "contract_no": "1077-05/69",
+    "principal_amount": 32000.0,
+    "remaining_principal": 32000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1091",
+    "borrower_name": "นาย อำนวย คงสุข",
+    "raw_contract_no": "1091-7/67",
+    "contract_no": "1091-07/67",
+    "principal_amount": 18000.0,
+    "remaining_principal": 18000.0,
+    "guarantor_member_nos": [
+      "231"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-07-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1095",
+    "borrower_name": "นาย อนุชา หวันหมัด",
+    "raw_contract_no": "1095-6/65",
+    "contract_no": "1095-06/65",
+    "principal_amount": 60000.0,
+    "remaining_principal": 60000.0,
+    "guarantor_member_nos": [
+      "1096",
+      "817"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1096",
+    "borrower_name": "นาง อรุณี หวันหมัด",
+    "raw_contract_no": "1096-4/65",
+    "contract_no": "1096-04/65",
+    "principal_amount": 70000.0,
+    "remaining_principal": 70000.0,
+    "guarantor_member_nos": [
+      "1095",
+      "284"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1104",
+    "borrower_name": "นาย วิจิตร ห้วยลึก",
+    "raw_contract_no": "1104-3/60",
+    "contract_no": "1104-03/60",
+    "principal_amount": 22000.0,
+    "remaining_principal": 22000.0,
+    "guarantor_member_nos": [
+      "944",
+      "362"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2017-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1108",
+    "borrower_name": "นาย ศักดา โอยสวัสดิ์",
+    "raw_contract_no": "1108-9/68",
+    "contract_no": "1108-09/68",
+    "principal_amount": 50000.0,
+    "remaining_principal": 50000.0,
+    "guarantor_member_nos": [
+      "1068",
+      "92"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1108",
+    "borrower_name": "นาย ศักดา โอยสวัสดิ์",
+    "raw_contract_no": "1108-7/67",
+    "contract_no": "1108-07/67",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [
+      "1266"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-07-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1108",
+    "borrower_name": "นาย ศักดา โอยสวัสดิ์",
+    "raw_contract_no": "1108-5/68",
+    "contract_no": "1108-05/68",
+    "principal_amount": 32000.0,
+    "remaining_principal": 32000.0,
+    "guarantor_member_nos": [
+      "1266",
+      "1272"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1113",
+    "borrower_name": "นาย พงศ์ศักดิ์ สุขมี",
+    "raw_contract_no": "1113-1/60",
+    "contract_no": "1113-01/60",
+    "principal_amount": 4400.0,
+    "remaining_principal": 4400.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2017-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1136",
+    "borrower_name": "นาย วิชาญ ราชประดิษฐ",
+    "raw_contract_no": "1136-9/69",
+    "contract_no": "1136-09/69",
+    "principal_amount": 25000.0,
+    "remaining_principal": 24000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1137",
+    "borrower_name": "นาง นงนาถ สินตุ้น",
+    "raw_contract_no": "1137-9/68",
+    "contract_no": "1137-09/68",
+    "principal_amount": 20000.0,
+    "remaining_principal": 11000.0,
+    "guarantor_member_nos": [
+      "789",
+      "1295"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1157",
+    "borrower_name": "นาย วศิน คงชาติ",
+    "raw_contract_no": "1157-8/67",
+    "contract_no": "1157-08/67",
+    "principal_amount": 30500.0,
+    "remaining_principal": 28500.0,
+    "guarantor_member_nos": [
+      "640"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1170",
+    "borrower_name": "นาย สมภพ คงชนะ",
+    "raw_contract_no": "1170-5/69",
+    "contract_no": "1170-05/69",
+    "principal_amount": 20500.0,
+    "remaining_principal": 18500.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1177",
+    "borrower_name": "นาย จรูญ ชูแก้ว",
+    "raw_contract_no": "1177-5/69",
+    "contract_no": "1177-05/69",
+    "principal_amount": 50000.0,
+    "remaining_principal": 50000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1185",
+    "borrower_name": "นาง สารภี จันทร์ชุมแสง",
+    "raw_contract_no": "1185-3/68",
+    "contract_no": "1185-03/68",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1194",
+    "borrower_name": "นาย ยรรยง เพ็ชรประพันธ์",
+    "raw_contract_no": "1194-11/69",
+    "contract_no": "1194-11/69",
+    "principal_amount": 130000.0,
+    "remaining_principal": 130000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1198",
+    "borrower_name": "นาง เรณู แก้วหีด",
+    "raw_contract_no": "1198-11/61",
+    "contract_no": "1198-11/61",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [
+      "1266"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2018-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1240",
+    "borrower_name": "นางสาว ปรางใส องพิสิฐ",
+    "raw_contract_no": "1240-3/68",
+    "contract_no": "1240-03/68",
+    "principal_amount": 59000.0,
+    "remaining_principal": 58000.0,
+    "guarantor_member_nos": [
+      "102",
+      "1146"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1241",
+    "borrower_name": "นาย พันธศักดิ์ องพิสิฐ",
+    "raw_contract_no": "1241-4/67",
+    "contract_no": "1241-04/67",
+    "principal_amount": 33000.0,
+    "remaining_principal": 32000.0,
+    "guarantor_member_nos": [
+      "102"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1249",
+    "borrower_name": "เด็กหญิง ธนันญา เซ่งนาค",
+    "raw_contract_no": "1249-5/68",
+    "contract_no": "1249-05/68",
+    "principal_amount": 26000.0,
+    "remaining_principal": 26000.0,
+    "guarantor_member_nos": [
+      "814",
+      "1093"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1255",
+    "borrower_name": "นาง มาลัย ชัยชนะ",
+    "raw_contract_no": "1255-4/67",
+    "contract_no": "1255-04/67",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [
+      "179"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1259",
+    "borrower_name": "เด็กหญิง ณัฏฐณิชา แก้วหีด",
+    "raw_contract_no": "1259-3/63",
+    "contract_no": "1259-03/63",
+    "principal_amount": 5000.0,
+    "remaining_principal": 5000.0,
+    "guarantor_member_nos": [
+      "1068",
+      "1073"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2020-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1260",
+    "borrower_name": "เด็กชาย อัครพนธ์ แก้วหีด",
+    "raw_contract_no": "1260-1/66",
+    "contract_no": "1260-01/66",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [
+      "1266"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2023-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1266",
+    "borrower_name": "นาย วุฒิศักดิ์ แก้วหีด",
+    "raw_contract_no": "1266-4/67",
+    "contract_no": "1266-04/67",
+    "principal_amount": 15000.0,
+    "remaining_principal": 15000.0,
+    "guarantor_member_nos": [
+      "90",
+      "333"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1266",
+    "borrower_name": "นาย วุฒิศักดิ์ แก้วหีด",
+    "raw_contract_no": "1266-9/68",
+    "contract_no": "1266-09/68",
+    "principal_amount": 19000.0,
+    "remaining_principal": 19000.0,
+    "guarantor_member_nos": [
+      "1073"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1275",
+    "borrower_name": "นาย สมโชค พฤกษมาศ",
+    "raw_contract_no": "1275-3/68",
+    "contract_no": "1275-03/68",
+    "principal_amount": 10000.0,
+    "remaining_principal": 6000.0,
+    "guarantor_member_nos": [
+      "171",
+      "1381"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1297",
+    "borrower_name": "นางสาว มนัสนันท์ เขียงพฤกษ์",
+    "raw_contract_no": "1297-6/65",
+    "contract_no": "1297-06/65",
+    "principal_amount": 12000.0,
+    "remaining_principal": 12000.0,
+    "guarantor_member_nos": [
+      "208",
+      "1294"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1298",
+    "borrower_name": "เด็กชาย กันทรากร สุทธิรักษ์",
+    "raw_contract_no": "1298-9/69",
+    "contract_no": "1298-09/69",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1299",
+    "borrower_name": "นาย คุณาพร ณ เพชรวิจารณ์",
+    "raw_contract_no": "1299-9/68",
+    "contract_no": "1299-09/68",
+    "principal_amount": 18000.0,
+    "remaining_principal": 18000.0,
+    "guarantor_member_nos": [
+      "1307"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1303",
+    "borrower_name": "นางสาว ธัญรัตน์ ราชมุณี",
+    "raw_contract_no": "1303-6/64",
+    "contract_no": "1303-06/64",
+    "principal_amount": 8000.0,
+    "remaining_principal": 8000.0,
+    "guarantor_member_nos": [
+      "730",
+      "1311"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2021-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1305",
+    "borrower_name": "นาย พงศ์พิสุทธิ์ พันธรักษ์",
+    "raw_contract_no": "1305-8/67",
+    "contract_no": "1305-08/67",
+    "principal_amount": 20000.0,
+    "remaining_principal": 20000.0,
+    "guarantor_member_nos": [
+      "1376"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1309",
+    "borrower_name": "นาย ภควัต ริยาพันธ์",
+    "raw_contract_no": "1309-1/67",
+    "contract_no": "1309-01/67",
+    "principal_amount": 15000.0,
+    "remaining_principal": 15000.0,
+    "guarantor_member_nos": [
+      "998"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-01-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1311",
+    "borrower_name": "นางสาว ธนาภรณ์ สินตุ้น",
+    "raw_contract_no": "1311-6/64",
+    "contract_no": "1311-06/64",
+    "principal_amount": 8000.0,
+    "remaining_principal": 8000.0,
+    "guarantor_member_nos": [
+      "842",
+      "1303"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2021-06-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1312",
+    "borrower_name": "ร.ต.ต. สุพร เที่ยวแสวง",
+    "raw_contract_no": "1312-11/69",
+    "contract_no": "1312-11/69",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1316",
+    "borrower_name": "นางสาว ธมลวรรณ ทิพย์เสภา",
+    "raw_contract_no": "1316-9/65",
+    "contract_no": "1316-09/65",
+    "principal_amount": 15000.0,
+    "remaining_principal": 15000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1318",
+    "borrower_name": "นาย สุขอรุณ ศรีสว่าง",
+    "raw_contract_no": "1318-9/65",
+    "contract_no": "1318-09/65",
+    "principal_amount": 3800.0,
+    "remaining_principal": 3800.0,
+    "guarantor_member_nos": [
+      "712"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2022-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1333",
+    "borrower_name": "นาง หนูเศียร ลอยนวล",
+    "raw_contract_no": "1333-9/68",
+    "contract_no": "1333-09/68",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [
+      "1185"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1335",
+    "borrower_name": "นาง สุกัญญา อินทสุทธิ์",
+    "raw_contract_no": "1335-5/68",
+    "contract_no": "1335-05/68",
+    "principal_amount": 40000.0,
+    "remaining_principal": 40000.0,
+    "guarantor_member_nos": [
+      "1066",
+      "1024"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1338",
+    "borrower_name": "นาย สุนิวัฒน์ เพ็ญพงศ์",
+    "raw_contract_no": "1338-8/67",
+    "contract_no": "1338-08/67",
+    "principal_amount": 40000.0,
+    "remaining_principal": 40000.0,
+    "guarantor_member_nos": [
+      "1128"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1348",
+    "borrower_name": "เด็กหญิง ฐานิตา ศรีเปาระยะ",
+    "raw_contract_no": "1348-8/67",
+    "contract_no": "1348-08/67",
+    "principal_amount": 40000.0,
+    "remaining_principal": 40000.0,
+    "guarantor_member_nos": [
+      "860"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1349",
+    "borrower_name": "นาย พัสกร เทพบุตร",
+    "raw_contract_no": "1349-4/67",
+    "contract_no": "1349-04/67",
+    "principal_amount": 30000.0,
+    "remaining_principal": 30000.0,
+    "guarantor_member_nos": [
+      "1076"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1359",
+    "borrower_name": "นาย วรัญญู สาไชยันต์",
+    "raw_contract_no": "1359-9/68",
+    "contract_no": "1359-09/68",
+    "principal_amount": 25000.0,
+    "remaining_principal": 25000.0,
+    "guarantor_member_nos": [
+      "1161"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1363",
+    "borrower_name": "นาย ชาวทุ่ง สมทรัพย์",
+    "raw_contract_no": "1363-5/68",
+    "contract_no": "1363-05/68",
+    "principal_amount": 15000.0,
+    "remaining_principal": 15000.0,
+    "guarantor_member_nos": [
+      "904",
+      "823"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1381",
+    "borrower_name": "นางสาว ยินดี แซ่งิ้ว",
+    "raw_contract_no": "1381-3/68",
+    "contract_no": "1381-03/68",
+    "principal_amount": 11500.0,
+    "remaining_principal": 10500.0,
+    "guarantor_member_nos": [
+      "1379",
+      "1275"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1397",
+    "borrower_name": "นาย ธีรพล แก้วประชุม",
+    "raw_contract_no": "1397-9/69",
+    "contract_no": "1397-09/69",
+    "principal_amount": 45000.0,
+    "remaining_principal": 45000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-09-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1399",
+    "borrower_name": "นาย เอกลักษณ์ ส้มแป้น",
+    "raw_contract_no": "1399-4/67",
+    "contract_no": "1399-04/67",
+    "principal_amount": 6500.0,
+    "remaining_principal": 6500.0,
+    "guarantor_member_nos": [
+      "922"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-04-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1400",
+    "borrower_name": "ด.ต. ศุภศิษฐ์ ธงรอด",
+    "raw_contract_no": "1400-5/69",
+    "contract_no": "1400-05/69",
+    "principal_amount": 38000.0,
+    "remaining_principal": 38000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1410",
+    "borrower_name": "นาย สัญชัย สำเนาการ",
+    "raw_contract_no": "1410-8/67",
+    "contract_no": "1410-08/67",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [
+      "1412"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1411",
+    "borrower_name": "นางสาว เสาวนีย์ ขุนเนียม",
+    "raw_contract_no": "1411-5/68",
+    "contract_no": "1411-05/68",
+    "principal_amount": 12000.0,
+    "remaining_principal": 12000.0,
+    "guarantor_member_nos": [
+      "1412",
+      "1410"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1412",
+    "borrower_name": "นางสาว รินรดา คงศักดิ์",
+    "raw_contract_no": "1412-5/69",
+    "contract_no": "1412-05/69",
+    "principal_amount": 10000.0,
+    "remaining_principal": 10000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1427",
+    "borrower_name": "นาย เทวัญ สมทรัพย์",
+    "raw_contract_no": "1427-5/69",
+    "contract_no": "1427-05/69",
+    "principal_amount": 19000.0,
+    "remaining_principal": 19000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1434",
+    "borrower_name": "นาย พงศักดิ์ อินทสุทธิ์",
+    "raw_contract_no": "1434-8/67",
+    "contract_no": "1434-08/67",
+    "principal_amount": 5000.0,
+    "remaining_principal": 5000.0,
+    "guarantor_member_nos": [
+      "1336"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1446",
+    "borrower_name": "นางสาว สกุลรัตน์ แก้วดี",
+    "raw_contract_no": "1446-5/68",
+    "contract_no": "1446-05/68",
+    "principal_amount": 12000.0,
+    "remaining_principal": 12000.0,
+    "guarantor_member_nos": [
+      "122",
+      "1308"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-05-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1460",
+    "borrower_name": "เด็กหญิง รินรดา สาไชยันต์",
+    "raw_contract_no": "1460-3/68",
+    "contract_no": "1460-03/68",
+    "principal_amount": 6000.0,
+    "remaining_principal": 6000.0,
+    "guarantor_member_nos": [
+      "1335",
+      "1024"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2025-03-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "1470",
+    "borrower_name": "นาย หาญณรงค์ รักษาแก้ว",
+    "raw_contract_no": "1470-11/69",
+    "contract_no": "1470-11/69",
+    "principal_amount": 40000.0,
+    "remaining_principal": 40000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-11-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "ส10",
+    "borrower_name": "เด็กชาย บวรวิชญ์ สบเหมาะ",
+    "raw_contract_no": "ส10-8/67",
+    "contract_no": "ส10-08/67",
+    "principal_amount": 5000.0,
+    "remaining_principal": 5000.0,
+    "guarantor_member_nos": [
+      "333"
+    ],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2024-08-01",
+    "overdue_months": 0
+  },
+  {
+    "member_no": "ส13",
+    "borrower_name": "เด็กหญิง กวินทรา สุทธิรักษ์",
+    "raw_contract_no": "ส13-5/69",
+    "contract_no": "ส13-05/69",
+    "principal_amount": 16000.0,
+    "remaining_principal": 16000.0,
+    "guarantor_member_nos": [],
+    "loan_type_code": "general",
+    "loan_type_label": "เงินกู้สามัญ",
+    "officer_name": "ศักดิ์นรินทร์ จันทรวงศ์",
+    "start_date": "2026-05-01",
+    "overdue_months": 0
+  }
+]

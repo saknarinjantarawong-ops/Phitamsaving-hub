@@ -141,7 +141,7 @@ export interface Contract {
 export interface LoanInterestDue {
   id: string
   contract_id: string
-  business_day_id: string
+  business_day_id: string | null
   period_year_be: number
   period_month: number
   principal_snapshot: number
@@ -149,6 +149,7 @@ export interface LoanInterestDue {
   amount_due: number
   status: 'unpaid' | 'paid' | 'settled' | 'voided'
   paid_payment_id: string | null
+  is_brought_forward?: boolean
 }
 
 export interface LoanPayment {

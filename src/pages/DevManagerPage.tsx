@@ -41,6 +41,7 @@ import {
   Spinner,
 } from '../components/ui'
 import { DevAutoUpdaterPanel } from '../components/DevAutoUpdaterPanel'
+import { ContractCsvImporter } from '../components/ContractCsvImporter'
 
 type TabKey = 'autoupdate' | 'users' | 'bday' | 'rates' | 'voids' | 'csv' | 'audit'
 
@@ -74,7 +75,7 @@ export function DevManagerPage() {
   const [bdayNotes, setBdayNotes] = useState('')
 
   // CSV Import state
-  const [csvTarget, setCsvTarget] = useState<'members' | 'contracts'>('members')
+  const [csvTarget, setCsvTarget] = useState<'members' | 'contracts'>('contracts')
   const [csvPreviewRows, setCsvPreviewRows] = useState<Record<string, string>[]>([])
   const [csvHeaders, setCsvHeaders] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
@@ -349,7 +350,15 @@ export function DevManagerPage() {
       </div>
 
       {/* TAB: 1-Click Auto Updater & Direct Sync */}
-      {tab === 'autoupdate' && <DevAutoUpdaterPanel onAfterRun={loadAll} />}
+      {tab === 'autoupdate' && (
+        <DevAutoUpdaterPanel
+          onAfterRun={loadAll}
+          onOpenContractImport={() => {
+            setCsvTarget('contracts')
+            setTab('csv')
+          }}
+        />
+      )}
 
       {/* TAB: Business Days & Cremation */}
       {tab === 'bday' && (
@@ -569,44 +578,86 @@ export function DevManagerPage() {
 
       {/* TAB: CSV Import */}
       {tab === 'csv' && (
-        <Card className="space-y-4 p-5">
-          <h2 className="text-base font-bold text-[#0F172A]">นำเข้าข้อมูลเดิม (.csv)</h2>
-          <Alert variant="info">
-            รองรับโครงสร้างมาตรฐาน UTF-8 (เมื่อคุณส่งรูปแบบตารางสัญญาเดิมจริงในภายหลัง สามารถปรับคอลัมน์ mapping ได้ทันที)
-          </Alert>
-          <div className="flex flex-wrap gap-3">
-            <select
-              value={csvTarget}
-              onChange={(e) => setCsvTarget(e.target.value as 'members' | 'contracts')}
-              className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm"
+        <div className="space-y-4">
+          <div className="inline-flex rounded-xl border border-[#CBD5E1] bg-white p-1">
+            <button
+              type="button"
+              onClick={() => setCsvTarget('contracts')}
+              className={`min-h-[38px] rounded-lg px-4 text-xs font-semibold transition-colors ${
+                csvTarget === 'contracts'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'text-[#475569] hover:bg-slate-50'
+              }`}
             >
-              <option value="members">นำเข้าฐานข้อมูลสมาชิก</option>
-              <option value="contracts">นำเข้าสัญญาเงินกู้เดิม (รอรูปแบบไฟล์)</option>
-            </select>
-            <input type="file" accept=".csv" onChange={handleCsvFile} className="text-sm" />
+              นำเข้าสัญญาเงินกู้ (CSV / ชุด 171 สัญญา)
+            </button>
+            <button
+              type="button"
+              onClick={() => setCsvTarget('members')}
+              className={`min-h-[38px] rounded-lg px-4 text-xs font-semibold transition-colors ${
+                csvTarget === 'members'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'text-[#475569] hover:bg-slate-50'
+              }`}
+            >
+              นำเข้าทะเบียนสมาชิก / ยอดสัจจะ (CSV)
+            </button>
           </div>
-          {csvPreviewRows.length > 0 && (
-            <>
-              <p className="text-xs font-semibold text-[#1E3A8A]">พบทั้งหมด {csvPreviewRows.length} แถว (ตัวอย่าง 5 แถวแรก)</p>
-              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50">
-                    <tr>{csvHeaders.map((h) => <th key={h} className="px-2.5 py-2">{h}</th>)}</tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
-                    {csvPreviewRows.slice(0, 5).map((r, i) => (
-                      <tr key={i}>{csvHeaders.map((h) => <td key={h} className="px-2.5 py-1.5">{r[h]}</td>)}</tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <Button variant="primary" onClick={handleImportCsv} disabled={submitting}>
-                <Upload className="h-4 w-4" />
-                ยืนยันนำเข้าข้อมูล
-              </Button>
-            </>
+
+          {csvTarget === 'contracts' ? (
+            <ContractCsvImporter
+              profiles={profiles}
+              loanTypes={loanTypes}
+              onImported={loadAll}
+            />
+          ) : (
+            <Card className="space-y-4 p-5">
+              <h2 className="text-base font-bold text-[#0F172A]">
+                นำเข้า / อัปเดตข้อมูลสมาชิกและยอดสัจจะ (.csv)
+              </h2>
+              <Alert variant="info">
+                รองรับคอลัมน์ <code>No.</code> หรือ <code>เลขสมาชิก</code>, <code>คำนำหน้า</code>,{' '}
+                <code>ชื่อ-สกุล</code>, <code>สัจจะรายเดือน</code>, <code>สัจจะสะสม</code> (รหัสซ้ำจะอัปเดตข้อมูลให้เป็นปัจจุบันโดยอัตโนมัติ)
+              </Alert>
+              <input type="file" accept=".csv" onChange={handleCsvFile} className="text-sm" />
+              {csvPreviewRows.length > 0 && (
+                <>
+                  <p className="text-xs font-semibold text-[#1E3A8A]">
+                    พบทั้งหมด {csvPreviewRows.length} แถว (ตัวอย่าง 5 แถวแรก)
+                  </p>
+                  <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50">
+                        <tr>
+                          {csvHeaders.map((h) => (
+                            <th key={h} className="px-2.5 py-2">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E2E8F0]">
+                        {csvPreviewRows.slice(0, 5).map((r, i) => (
+                          <tr key={i}>
+                            {csvHeaders.map((h) => (
+                              <td key={h} className="px-2.5 py-1.5">
+                                {r[h]}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Button variant="primary" onClick={handleImportCsv} disabled={submitting}>
+                    <Upload className="h-4 w-4" />
+                    ยืนยันนำเข้าข้อมูลสมาชิก
+                  </Button>
+                </>
+              )}
+            </Card>
           )}
-        </Card>
+        </div>
       )}
 
       {/* TAB: Audit Log */}

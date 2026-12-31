@@ -3,5 +3,10 @@
     "id": "0004_contract_no_format",
     "title": "รูปแบบเลขที่สัญญา เลขสมาชิก-ดด/ปป (เช่น 359-03/69) และห้ามกู้ซ้ำในเดือนเดียวกัน",
     "file": "0004_contract_no_format.sql"
+  },
+  {
+    "id": "0006_contract_import_and_overdue",
+    "title": "ระบบนำเข้าสัญญาเงินกู้ CSV (ผู้ค้ำประกัน + แปลงเลขสัญญา 2 หลัก + ดอกเบี้ยค้างยกมา)",
+    "file": "0006_contract_import_and_overdue.sql"
   }
 ]

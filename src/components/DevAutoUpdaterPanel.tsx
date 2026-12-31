@@ -21,7 +21,13 @@ import { Alert, Badge, Button, Card } from './ui'
 const SUPABASE_SQL_EDITOR_URL =
   'https://supabase.com/dashboard/project/cyzvtjbcmiamjhhczofr/sql/new'
 
-export function DevAutoUpdaterPanel({ onAfterRun }: { onAfterRun?: () => void }) {
+export function DevAutoUpdaterPanel({
+  onAfterRun,
+  onOpenContractImport,
+}: {
+  onAfterRun?: () => void
+  onOpenContractImport?: () => void
+}) {
   const { refreshUserData } = useAuth()
   const [status, setStatus] = useState<AutoUpdaterStatus | null>(null)
   const [loading, setLoading] = useState(true)
@@ -319,6 +325,25 @@ export function DevAutoUpdaterPanel({ onAfterRun }: { onAfterRun?: () => void })
           </Button>
         </div>
       </Card>
+
+      {onOpenContractImport && (
+        <Card className="border-amber-300 bg-amber-50/40 p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                นำเข้าสัญญาเงินกู้ปัจจุบัน (ชุด 171 สัญญาของ ศักดิ์นรินทร์ + อัปโหลด CSV เจ้าหน้าที่คนอื่น)
+              </h3>
+              <p className="mt-0.5 text-xs text-[#475569]">
+                แปลงเลขสัญญาเดือนหลักเดียวเป็น 2 หลักอัตโนมัติ (เช่น 13-3/68 → 13-03/68) พร้อมผูกผู้ค้ำประกันและระบุเดือนค้างดอกเบี้ยยกมาได้
+              </p>
+            </div>
+            <Button variant="gold" onClick={onOpenContractImport} className="shrink-0">
+              <Zap className="h-4 w-4" />
+              เปิดหน้านำเข้า 171 สัญญา / CSV
+            </Button>
+          </div>
+        </Card>
+      )}
     </div>
   )
 }
