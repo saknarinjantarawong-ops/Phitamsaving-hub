@@ -1,0 +1,282 @@
+export type AppRole =
+  | 'president'
+  | 'vice_president'
+  | 'secretary'
+  | 'treasurer'
+  | 'accountant'
+  | 'dev_manager'
+  | 'loan_general'
+  | 'loan_emergency'
+  | 'loan_rubber_durian'
+  | 'savings'
+  | 'credit'
+
+export const ALL_ROLES: AppRole[] = [
+  'president',
+  'vice_president',
+  'secretary',
+  'treasurer',
+  'accountant',
+  'dev_manager',
+  'loan_general',
+  'loan_emergency',
+  'loan_rubber_durian',
+  'savings',
+  'credit',
+]
+
+export const ROLE_LABELS: Record<AppRole, string> = {
+  president: 'ประธาน',
+  vice_president: 'รองประธาน',
+  secretary: 'เลขา',
+  treasurer: 'เหรัญญิก',
+  accountant: 'บัญชี',
+  dev_manager: 'DevManager',
+  loan_general: 'ฝ่ายเงินกู้สามัญ',
+  loan_emergency: 'ฝ่ายเงินกู้ฉุกเฉิน',
+  loan_rubber_durian: 'ฝ่ายเงินกู้ไม้ยางพารา-ทุเรียน',
+  savings: 'ฝ่ายสัจจะ',
+  credit: 'ฝ่ายสินเชื่อ',
+}
+
+export const EXECUTIVE_ROLES: AppRole[] = [
+  'president',
+  'vice_president',
+  'secretary',
+  'treasurer',
+  'accountant',
+  'dev_manager',
+]
+
+export const LOAN_OFFICER_ROLES: AppRole[] = [
+  'loan_general',
+  'loan_emergency',
+  'loan_rubber_durian',
+]
+
+export const MEMBER_MANAGER_ROLES: AppRole[] = [
+  'credit',
+  'treasurer',
+  'president',
+  'dev_manager',
+]
+
+export interface Profile {
+  id: string
+  email: string
+  prefix: string
+  full_name: string
+  nickname: string
+  phone: string
+  avatar_url: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface LoanType {
+  code: string
+  name_th: string
+  interest_rate_percent: number
+  required_role: AppRole
+  is_active: boolean
+}
+
+export interface BusinessDay {
+  id: string
+  year_be: number
+  month: number
+  business_date: string
+  cremation_deaths: number
+  cremation_fee_per_death: number
+  status: 'open' | 'closed'
+  interest_accrued_at: string | null
+  notes: string
+  created_at: string
+}
+
+export interface Member {
+  id: string
+  member_no: number
+  prefix: string
+  full_name: string
+  nickname: string
+  phone: string
+  address: string
+  national_id: string
+  savings_officer_id: string | null
+  monthly_savings_pledge: number
+  savings_balance: number
+  shares: number
+  cremation_status: 'active' | 'forfeited' | 'exempt'
+  cremation_forfeited_at: string | null
+  cremation_forfeit_reason: string
+  status: 'active' | 'resigned'
+  joined_date: string
+  resigned_at: string | null
+  notes: string
+}
+
+export interface Contract {
+  id: string
+  contract_no: string
+  member_id: string
+  loan_type_code: string
+  principal_amount: number
+  remaining_principal: number
+  interest_rate_percent: number
+  officer_id: string
+  origin_business_day_id: string | null
+  start_date: string
+  status: 'active' | 'paid_off' | 'voided'
+  source: 'request' | 'csv_import' | 'manual'
+  notes: string
+  void_reason: string
+  created_at: string
+  member?: Member
+  loan_type?: LoanType
+  officer?: Profile
+}
+
+export interface LoanInterestDue {
+  id: string
+  contract_id: string
+  business_day_id: string
+  period_year_be: number
+  period_month: number
+  principal_snapshot: number
+  rate_percent: number
+  amount_due: number
+  status: 'unpaid' | 'paid' | 'settled' | 'voided'
+  paid_payment_id: string | null
+}
+
+export interface LoanPayment {
+  id: string
+  contract_id: string
+  member_id: string
+  business_day_id: string
+  officer_id: string
+  interest_paid: number
+  interest_months_paid: number
+  principal_paid: number
+  total_paid: number
+  paid_due_ids: string[]
+  payment_date: string
+  status: 'active' | 'voided'
+  notes: string
+  void_reason: string
+  created_at: string
+}
+
+export interface SavingsTransaction {
+  id: string
+  member_id: string
+  business_day_id: string | null
+  officer_id: string | null
+  tx_type: 'deposit' | 'partial_withdrawal' | 'resignation_settlement' | 'opening_balance'
+  amount: number
+  tx_date: string
+  status: 'active' | 'voided'
+  notes: string
+  void_reason: string
+  created_at: string
+}
+
+export interface CremationPayment {
+  id: string
+  member_id: string
+  business_day_id: string
+  officer_id: string | null
+  deaths_count: number
+  amount: number
+  payment_date: string
+  status: 'active' | 'voided'
+  notes: string
+  void_reason: string
+  created_at: string
+}
+
+export interface LoanRequest {
+  id: string
+  request_no: string
+  member_id: string
+  loan_type_code: string
+  requested_amount: number
+  assigned_officer_id: string
+  guarantor_member_ids: string[]
+  purpose: string
+  snapshot_savings: number
+  snapshot_active_debt: number
+  snapshot_active_contracts: number
+  snapshot_guarantee_liability: number
+  status: 'pending' | 'approved' | 'rejected' | 'returned'
+  created_by: string
+  reviewed_by: string | null
+  review_note: string
+  reviewed_at: string | null
+  created_contract_id: string | null
+  created_at: string
+}
+
+export interface GuarantorLiability {
+  guarantee_id: string
+  guarantor_member_id: string
+  guarantor_member_no: number
+  guarantor_name: string
+  contract_id: string
+  contract_no: string
+  loan_type_code: string
+  borrower_member_id: string
+  borrower_member_no: number
+  borrower_name: string
+  remaining_principal: number
+  borrower_savings_balance: number
+  borrower_total_debt: number
+  is_released_by_savings: boolean
+  effective_liability: number
+}
+
+export interface PartialWithdrawalRequest {
+  id: string
+  member_id: string
+  requested_amount: number
+  request_year_be: number
+  status: 'pending' | 'approved' | 'rejected' | 'paid_out' | 'cancelled'
+  check_savings_at_request: number
+  check_debt_at_request: number
+  check_guarantee_at_request: number
+  note: string
+  review_note: string
+  requested_by: string
+  approved_by: string | null
+  approved_at: string | null
+  paid_out_by: string | null
+  paid_out_at: string | null
+  created_at: string
+}
+
+export interface VoidRequest {
+  id: string
+  target_table: 'loan_payments' | 'savings_transactions' | 'contracts' | 'cremation_payments'
+  target_id: string
+  reason: string
+  status: 'pending' | 'approved' | 'rejected'
+  requested_by: string
+  reviewed_by: string | null
+  review_note: string
+  reviewed_at: string | null
+  created_at: string
+}
+
+export interface AuditLog {
+  id: number
+  actor_id: string | null
+  actor_email: string | null
+  action: string
+  table_name: string
+  record_id: string | null
+  old_data: Record<string, unknown> | null
+  new_data: Record<string, unknown> | null
+  created_at: string
+}

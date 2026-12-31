@@ -1,0 +1,630 @@
+import React, { useCallback, useEffect, useState } from 'react'
+import Papa from 'papaparse'
+import {
+  CalendarClock,
+  CheckCircle2,
+  ClipboardList,
+  Lock,
+  Percent,
+  Upload,
+  UserPlus,
+  Undo2,
+  XCircle,
+} from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { useAuth } from '../contexts/AuthContext'
+import {
+  formatPeriodLabel,
+  formatThaiDate,
+  formatThaiDateTime,
+  getCurrentYearBE,
+  voidTableLabel,
+} from '../lib/format'
+import {
+  ALL_ROLES,
+  ROLE_LABELS,
+  type AppRole,
+  type AuditLog,
+  type BusinessDay,
+  type LoanType,
+  type Profile,
+  type VoidRequest,
+} from '../types/database'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  InputField,
+  PageHeader,
+  Spinner,
+} from '../components/ui'
+
+type TabKey = 'users' | 'bday' | 'rates' | 'voids' | 'csv' | 'audit'
+
+export function DevManagerPage() {
+  const { refreshActiveBusinessDay, refreshMyContractIndex } = useAuth()
+  const [tab, setTab] = useState<TabKey>('bday')
+  const [loading, setLoading] = useState(true)
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  const [profiles, setProfiles] = useState<Profile[]>([])
+  const [userRolesMap, setUserRolesMap] = useState<Map<string, AppRole[]>>(new Map())
+  const [loanTypes, setLoanTypes] = useState<LoanType[]>([])
+  const [businessDays, setBusinessDays] = useState<BusinessDay[]>([])
+  const [voidRequests, setVoidRequests] = useState<VoidRequest[]>([])
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([])
+
+  // Create Staff Account form
+  const [staffEmail, setStaffEmail] = useState('')
+  const [staffPassword, setStaffPassword] = useState('')
+  const [staffPrefix, setStaffPrefix] = useState('')
+  const [staffName, setStaffName] = useState('')
+  const [staffNickname, setStaffNickname] = useState('')
+  const [staffPhone, setStaffPhone] = useState('')
+  const [staffRoles, setStaffRoles] = useState<AppRole[]>([])
+
+  // Open Business Day form
+  const [bdayYearBE, setBdayYearBE] = useState(getCurrentYearBE())
+  const [bdayMonth, setBdayMonth] = useState(new Date().getMonth() + 1)
+  const [bdayDate, setBdayDate] = useState(new Date().toISOString().slice(0, 10))
+  const [bdayDeaths, setBdayDeaths] = useState(0)
+  const [bdayNotes, setBdayNotes] = useState('')
+
+  // CSV Import state
+  const [csvTarget, setCsvTarget] = useState<'members' | 'contracts'>('members')
+  const [csvPreviewRows, setCsvPreviewRows] = useState<Record<string, string>[]>([])
+  const [csvHeaders, setCsvHeaders] = useState<string[]>([])
+  const [submitting, setSubmitting] = useState(false)
+
+  const loadAll = useCallback(async () => {
+    setLoading(true)
+    const [pRes, urRes, ltRes, bdRes, vrRes, alRes] = await Promise.all([
+      supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+      supabase.from('user_roles').select('*'),
+      supabase.from('loan_types').select('*').order('code'),
+      supabase.from('business_days').select('*').order('business_date', { ascending: false }),
+      supabase.from('void_requests').select('*').order('created_at', { ascending: false }),
+      supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(80),
+    ])
+
+    setProfiles((pRes.data ?? []) as Profile[])
+    const rmap = new Map<string, AppRole[]>()
+    for (const row of (urRes.data ?? []) as { user_id: string; role: AppRole }[]) {
+      const list = rmap.get(row.user_id) ?? []
+      list.push(row.role)
+      rmap.set(row.user_id, list)
+    }
+    setUserRolesMap(rmap)
+    setLoanTypes((ltRes.data ?? []) as LoanType[])
+    setBusinessDays((bdRes.data ?? []) as BusinessDay[])
+    setVoidRequests((vrRes.data ?? []) as VoidRequest[])
+    setAuditLogs((alRes.data ?? []) as AuditLog[])
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    loadAll()
+  }, [loadAll])
+
+  // 1. Create Staff Account via secure Edge Function
+  const handleCreateStaff = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setFeedback(null)
+    if (staffRoles.length === 0) {
+      setFeedback({ type: 'error', text: 'กรุณาเลือกอย่างน้อย 1 บทบาท/ฝ่ายงาน' })
+      return
+    }
+    setSubmitting(true)
+    const { data, error } = await supabase.functions.invoke('create-staff-user', {
+      body: {
+        email: staffEmail.trim(),
+        password: staffPassword,
+        prefix: staffPrefix.trim(),
+        full_name: staffName.trim(),
+        nickname: staffNickname.trim(),
+        phone: staffPhone.trim(),
+        assigned_roles: staffRoles,
+      },
+    })
+    setSubmitting(false)
+    if (error || data?.error) {
+      setFeedback({
+        type: 'error',
+        text: data?.error || error?.message || 'สร้างบัญชีไม่สำเร็จ (ตรวจสอบว่า Deploy Edge Function create-staff-user แล้ว)',
+      })
+      return
+    }
+    setFeedback({ type: 'success', text: `สร้างบัญชี ${staffEmail} สำเร็จ` })
+    setStaffEmail('')
+    setStaffPassword('')
+    setStaffName('')
+    setStaffPrefix('')
+    setStaffNickname('')
+    setStaffPhone('')
+    setStaffRoles([])
+    loadAll()
+  }
+
+  const toggleUserRole = async (userId: string, role: AppRole, hasIt: boolean) => {
+    setFeedback(null)
+    if (hasIt) {
+      const { error } = await supabase.from('user_roles').delete().eq('user_id', userId).eq('role', role)
+      if (error) setFeedback({ type: 'error', text: error.message })
+    } else {
+      const { error } = await supabase.from('user_roles').insert({ user_id: userId, role })
+      if (error) setFeedback({ type: 'error', text: error.message })
+    }
+    loadAll()
+  }
+
+  // 2. Business Days & Cremation
+  const handleOpenBday = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSubmitting(true)
+    setFeedback(null)
+    const { error } = await supabase.rpc('open_business_day', {
+      p_year_be: Number(bdayYearBE),
+      p_month: Number(bdayMonth),
+      p_business_date: bdayDate,
+      p_cremation_deaths: Number(bdayDeaths),
+      p_notes: bdayNotes.trim(),
+    })
+    setSubmitting(false)
+    if (error) {
+      setFeedback({ type: 'error', text: error.message })
+      return
+    }
+    setFeedback({
+      type: 'success',
+      text: 'เปิดรอบวันทำการใหม่และตั้งดอกเบี้ยประจำรอบ (ปัดขึ้นบาทเต็ม) อัตโนมัติเรียบร้อยแล้ว',
+    })
+    setBdayNotes('')
+    await Promise.all([refreshActiveBusinessDay(), refreshMyContractIndex(), loadAll()])
+  }
+
+  const handleUpdateDeaths = async (bdayId: string, deaths: number) => {
+    const { error } = await supabase
+      .from('business_days')
+      .update({ cremation_deaths: Math.max(0, deaths) })
+      .eq('id', bdayId)
+    if (error) setFeedback({ type: 'error', text: error.message })
+    else {
+      setFeedback({ type: 'success', text: 'อัปเดตจำนวนศพประจำเดือนแล้ว' })
+      await refreshActiveBusinessDay()
+      loadAll()
+    }
+  }
+
+  const handleCloseBday = async (bdayId: string) => {
+    if (!window.confirm('ยืนยันปิดรอบวันทำการ? ระบบจะล็อกรอบและตัดสิทธิ์ฌาปนกิจสมาชิกที่ยังไม่ได้ชำระทันที')) return
+    setSubmitting(true)
+    const { data, error } = await supabase.rpc('close_business_day', { p_business_day_id: bdayId })
+    setSubmitting(false)
+    if (error) {
+      setFeedback({ type: 'error', text: error.message })
+      return
+    }
+    const res = data as { forfeited_cremation_count?: number }
+    setFeedback({
+      type: 'success',
+      text: `ปิดรอบวันทำการเรียบร้อยแล้ว • ตัดสิทธิ์ฌาปนกิจผู้ขาดส่ง ${res?.forfeited_cremation_count ?? 0} คน`,
+    })
+    await Promise.all([refreshActiveBusinessDay(), loadAll()])
+  }
+
+  // 3. Interest Rates
+  const handleUpdateRate = async (code: string, rate: number) => {
+    const { error } = await supabase
+      .from('loan_types')
+      .update({ interest_rate_percent: rate, updated_at: new Date().toISOString() })
+      .eq('code', code)
+    if (error) setFeedback({ type: 'error', text: error.message })
+    else {
+      setFeedback({ type: 'success', text: 'อัปเดตอัตราดอกเบี้ยสำเร็จ' })
+      loadAll()
+    }
+  }
+
+  // 4. Void Approvals
+  const handleVoidDecision = async (id: string, decision: 'approved' | 'rejected') => {
+    setSubmitting(true)
+    const { error } = await supabase.rpc('approve_void_request', {
+      p_void_id: id,
+      p_decision: decision,
+      p_review_note: decision === 'approved' ? 'อนุมัติโดย DevManager' : 'ปฏิเสธคำขอยกเลิก',
+    })
+    setSubmitting(false)
+    if (error) setFeedback({ type: 'error', text: error.message })
+    else {
+      setFeedback({
+        type: 'success',
+        text: decision === 'approved' ? 'อนุมัติยกเลิกและปรับยอดอัตโนมัติเรียบร้อยแล้ว' : 'ปฏิเสธคำขอยกเลิกแล้ว',
+      })
+      await Promise.all([refreshMyContractIndex(), loadAll()])
+    }
+  }
+
+  // 5. CSV Upload preview & flexible import
+  const handleCsvFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    Papa.parse<Record<string, string>>(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        setCsvHeaders(results.meta.fields ?? [])
+        setCsvPreviewRows(results.data.slice(0, 500))
+      },
+    })
+  }
+
+  const handleImportCsv = async () => {
+    if (csvPreviewRows.length === 0) return
+    setSubmitting(true)
+    setFeedback(null)
+
+    if (csvTarget === 'members') {
+      const rows = csvPreviewRows.map((r) => ({
+        member_no: Number(r.member_no || r['เลขสมาชิก'] || 0),
+        prefix: r.prefix || r['คำนำหน้า'] || '',
+        full_name: (r.full_name || r['ชื่อสกุล'] || r['ชื่อ-สกุล'] || '').trim(),
+        nickname: r.nickname || r['ชื่อเล่น'] || '',
+        phone: r.phone || r['เบอร์โทร'] || '',
+        address: r.address || r['ที่อยู่'] || '',
+        monthly_savings_pledge: Number(r.monthly_savings_pledge || r['สัจจะรายเดือน'] || 0),
+        savings_balance: Number(r.savings_balance || r['สัจจะสะสม'] || 0),
+        cremation_status: r.cremation_status || 'active',
+      })).filter((r) => r.member_no > 0 && r.full_name)
+
+      const { error } = await supabase.from('members').upsert(rows, { onConflict: 'member_no' })
+      setSubmitting(false)
+      if (error) setFeedback({ type: 'error', text: error.message })
+      else {
+        setFeedback({ type: 'success', text: `นำเข้าข้อมูลสมาชิกสำเร็จ ${rows.length} รายการ` })
+        setCsvPreviewRows([])
+      }
+    } else {
+      setSubmitting(false)
+      setFeedback({
+        type: 'error',
+        text: 'โครงสร้างตารางนำเข้าสัญญาเดิม (.csv) สามารถส่งรูปแบบคอลัมน์จริงให้ปรับ mapping เพิ่มเติมได้เลยครับ',
+      })
+    }
+  }
+
+  const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
+    { key: 'bday', label: 'วันทำการ & ฌาปนกิจ', icon: <CalendarClock className="h-4 w-4" /> },
+    { key: 'users', label: 'บัญชี & บทบาท', icon: <UserPlus className="h-4 w-4" /> },
+    { key: 'voids', label: `อนุมัติ Void (${voidRequests.filter((v) => v.status === 'pending').length})`, icon: <Undo2 className="h-4 w-4" /> },
+    { key: 'rates', label: 'อัตราดอกเบี้ย', icon: <Percent className="h-4 w-4" /> },
+    { key: 'csv', label: 'นำเข้า CSV', icon: <Upload className="h-4 w-4" /> },
+    { key: 'audit', label: 'Audit Log', icon: <ClipboardList className="h-4 w-4" /> },
+  ]
+
+  if (loading) return <Spinner label="กำลังโหลดคอนโซล DevManager..." />
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="จัดการระบบ (DevManager)"
+        subtitle="ตั้งค่ากลุ่ม รอบวันทำการ ฌาปนกิจ บัญชีผู้ใช้ อนุมัติ Void และ Audit Log"
+      />
+
+      {feedback && (
+        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
+      )}
+
+      {/* Tab bar */}
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-colors ${
+              tab === t.key
+                ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-slate-50'
+            }`}
+          >
+            {t.icon}
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* TAB: Business Days & Cremation */}
+      {tab === 'bday' && (
+        <div className="space-y-5">
+          <Card className="p-5">
+            <h2 className="mb-3 text-base font-bold text-[#0F172A]">เปิดรอบวันทำการใหม่ (ตั้งดอกเบี้ยอัตโนมัติ)</h2>
+            <Alert variant="info" className="mb-4">
+              เมื่อเปิดรอบใหม่ ระบบจะตั้งดอกเบี้ย 1 เดือน (<strong>ปัดขึ้นเป็นบาทเต็ม</strong>) ให้ทุกสัญญาที่มียอดหนี้คงเหลือทันที
+            </Alert>
+            <form onSubmit={handleOpenBday} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+              <InputField label="ปี พ.ศ." type="number" value={bdayYearBE} onChange={(e) => setBdayYearBE(Number(e.target.value))} required />
+              <InputField label="เดือน (1-12)" type="number" min={1} max={12} value={bdayMonth} onChange={(e) => setBdayMonth(Number(e.target.value))} required />
+              <InputField label="วันที่ทำการ" type="date" value={bdayDate} onChange={(e) => setBdayDate(e.target.value)} required />
+              <InputField label="จำนวนศพฌาปนกิจ (ศพละ 50 บ.)" type="number" min={0} value={bdayDeaths} onChange={(e) => setBdayDeaths(Number(e.target.value))} required />
+              <Button type="submit" variant="primary" disabled={submitting}>เปิดรอบวันทำการ</Button>
+            </form>
+          </Card>
+
+          <Card className="p-5">
+            <h2 className="mb-3 text-base font-bold text-[#0F172A]">ประวัติรอบวันทำการ</h2>
+            <div className="space-y-3">
+              {businessDays.map((b) => (
+                <div key={b.id} className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-[#0F172A]">รอบ {formatPeriodLabel(b.year_be, b.month, false)}</p>
+                      <Badge variant={b.status === 'open' ? 'green' : 'neutral'}>
+                        {b.status === 'open' ? 'เปิดอยู่' : 'ปิดแล้ว'}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-[#64748B]">
+                      วันที่ทำการ: {formatThaiDate(b.business_date, false)} • ฌาปนกิจ {b.cremation_deaths} ศพ ({b.cremation_deaths * b.cremation_fee_per_death} บ./คน)
+                    </p>
+                  </div>
+                  {b.status === 'open' && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="number"
+                        min={0}
+                        defaultValue={b.cremation_deaths}
+                        aria-label="จำนวนศพ"
+                        onBlur={(e) => {
+                          const v = Number(e.target.value)
+                          if (v !== b.cremation_deaths) handleUpdateDeaths(b.id, v)
+                        }}
+                        className="min-h-[38px] w-20 rounded-lg border border-[#CBD5E1] px-2 text-center text-sm"
+                      />
+                      <Button size="sm" variant="danger" onClick={() => handleCloseBday(b.id)} disabled={submitting}>
+                        <Lock className="h-3.5 w-3.5" />
+                        ปิดรอบวันทำการ
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB: Users & Multi-Roles */}
+      {tab === 'users' && (
+        <div className="space-y-5">
+          <Card className="p-5">
+            <h2 className="mb-3 text-base font-bold text-[#0F172A]">สร้างบัญชีเจ้าหน้าที่ / ผู้บริหาร (ปิดสมัครเองหน้าเว็บ)</h2>
+            <form onSubmit={handleCreateStaff} className="space-y-3.5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <InputField label="อีเมล *" type="email" value={staffEmail} onChange={(e) => setStaffEmail(e.target.value)} required />
+                <InputField label="รหัสผ่านเริ่มต้น *" type="password" minLength={6} value={staffPassword} onChange={(e) => setStaffPassword(e.target.value)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <InputField label="คำนำหน้า" value={staffPrefix} onChange={(e) => setStaffPrefix(e.target.value)} />
+                <InputField label="ชื่อ-สกุล *" value={staffName} onChange={(e) => setStaffName(e.target.value)} className="sm:col-span-2" required />
+                <InputField label="ชื่อเล่น" value={staffNickname} onChange={(e) => setStaffNickname(e.target.value)} />
+              </div>
+              <InputField label="เบอร์โทรศัพท์" value={staffPhone} onChange={(e) => setStaffPhone(e.target.value)} />
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-[#334155]">เลือกบทบาท / ฝ่ายงาน (ถือหลายตำแหน่งได้) *</p>
+                <div className="flex flex-wrap gap-2">
+                  {ALL_ROLES.map((r) => {
+                    const active = staffRoles.includes(r)
+                    return (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() =>
+                          setStaffRoles((prev) => (active ? prev.filter((x) => x !== r) : [...prev, r]))
+                        }
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                          active ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white' : 'border-[#CBD5E1] bg-white text-[#334155]'
+                        }`}
+                      >
+                        {ROLE_LABELS[r]}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+              <Button type="submit" variant="primary" disabled={submitting}>
+                <UserPlus className="h-4 w-4" />
+                สร้างบัญชีผู้ใช้
+              </Button>
+            </form>
+          </Card>
+
+          <Card className="p-5">
+            <h2 className="mb-3 text-base font-bold text-[#0F172A]">รายชื่อผู้ใช้และจัดการสิทธิ์</h2>
+            <div className="space-y-3">
+              {profiles.map((p) => {
+                const currentRoles = userRolesMap.get(p.id) ?? []
+                return (
+                  <div key={p.id} className="rounded-xl border border-[#E2E8F0] p-3.5">
+                    <p className="font-bold text-[#0F172A]">{p.prefix}{p.full_name} <span className="text-xs font-normal text-[#64748B]">({p.email})</span></p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {ALL_ROLES.map((r) => {
+                        const has = currentRoles.includes(r)
+                        return (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => toggleUserRole(p.id, r, has)}
+                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                              has
+                                ? 'border-[#A16207] bg-[#FEF3C7] text-[#92400E]'
+                                : 'border-slate-200 bg-slate-50 text-slate-400 hover:text-slate-700'
+                            }`}
+                          >
+                            {has ? '✓ ' : '+ '}{ROLE_LABELS[r]}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB: Void Approvals */}
+      {tab === 'voids' && (
+        <Card className="p-5">
+          <h2 className="mb-3 text-base font-bold text-[#0F172A]">คำขอยกเลิกรายการทางการเงิน (Void Requests)</h2>
+          {voidRequests.length === 0 ? (
+            <p className="text-sm text-[#64748B]">ยังไม่มีคำขอยกเลิก</p>
+          ) : (
+            <div className="space-y-3">
+              {voidRequests.map((v) => (
+                <div key={v.id} className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="space-y-1 text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="blue">{voidTableLabel(v.target_table)}</Badge>
+                      <Badge variant={v.status === 'pending' ? 'gold' : v.status === 'approved' ? 'green' : 'red'}>
+                        {v.status === 'pending' ? 'รออนุมัติ' : v.status === 'approved' ? 'อนุมัติแล้ว' : 'ปฏิเสธ'}
+                      </Badge>
+                    </div>
+                    <p className="font-semibold text-[#0F172A]">เหตุผล: {v.reason}</p>
+                    <p className="text-xs text-[#64748B]">ส่งเมื่อ {formatThaiDateTime(v.created_at)}</p>
+                  </div>
+                  {v.status === 'pending' && (
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="primary" onClick={() => handleVoidDecision(v.id, 'approved')} disabled={submitting}>
+                        <CheckCircle2 className="h-4 w-4" />
+                        อนุมัติยกเลิก
+                      </Button>
+                      <Button size="sm" variant="danger" onClick={() => handleVoidDecision(v.id, 'rejected')} disabled={submitting}>
+                        <XCircle className="h-4 w-4" />
+                        ปฏิเสธ
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* TAB: Interest Rates */}
+      {tab === 'rates' && (
+        <Card className="p-5">
+          <h2 className="mb-3 text-base font-bold text-[#0F172A]">อัตราดอกเบี้ยเงินกู้ (ต่อเดือน — ปัดขึ้นบาทเต็ม)</h2>
+          <div className="space-y-3">
+            {loanTypes.map((lt) => (
+              <div key={lt.code} className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-bold text-[#0F172A]">{lt.name_th}</p>
+                  <p className="text-xs text-[#64748B]">รหัส: {lt.code}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    step="0.05"
+                    min="0"
+                    defaultValue={lt.interest_rate_percent}
+                    id={`rate-${lt.code}`}
+                    className="min-h-[40px] w-24 rounded-lg border border-[#CBD5E1] px-3 text-right text-sm tabular-nums"
+                  />
+                  <span className="text-sm text-[#475569]">% / เดือน</span>
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={() => {
+                      const el = document.getElementById(`rate-${lt.code}`) as HTMLInputElement | null
+                      if (el) handleUpdateRate(lt.code, Number(el.value))
+                    }}
+                  >
+                    บันทึก
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* TAB: CSV Import */}
+      {tab === 'csv' && (
+        <Card className="space-y-4 p-5">
+          <h2 className="text-base font-bold text-[#0F172A]">นำเข้าข้อมูลเดิม (.csv)</h2>
+          <Alert variant="info">
+            รองรับโครงสร้างมาตรฐาน UTF-8 (เมื่อคุณส่งรูปแบบตารางสัญญาเดิมจริงในภายหลัง สามารถปรับคอลัมน์ mapping ได้ทันที)
+          </Alert>
+          <div className="flex flex-wrap gap-3">
+            <select
+              value={csvTarget}
+              onChange={(e) => setCsvTarget(e.target.value as 'members' | 'contracts')}
+              className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm"
+            >
+              <option value="members">นำเข้าฐานข้อมูลสมาชิก</option>
+              <option value="contracts">นำเข้าสัญญาเงินกู้เดิม (รอรูปแบบไฟล์)</option>
+            </select>
+            <input type="file" accept=".csv" onChange={handleCsvFile} className="text-sm" />
+          </div>
+          {csvPreviewRows.length > 0 && (
+            <>
+              <p className="text-xs font-semibold text-[#1E3A8A]">พบทั้งหมด {csvPreviewRows.length} แถว (ตัวอย่าง 5 แถวแรก)</p>
+              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50">
+                    <tr>{csvHeaders.map((h) => <th key={h} className="px-2.5 py-2">{h}</th>)}</tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {csvPreviewRows.slice(0, 5).map((r, i) => (
+                      <tr key={i}>{csvHeaders.map((h) => <td key={h} className="px-2.5 py-1.5">{r[h]}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Button variant="primary" onClick={handleImportCsv} disabled={submitting}>
+                <Upload className="h-4 w-4" />
+                ยืนยันนำเข้าข้อมูล
+              </Button>
+            </>
+          )}
+        </Card>
+      )}
+
+      {/* TAB: Audit Log */}
+      {tab === 'audit' && (
+        <Card className="p-5">
+          <h2 className="mb-3 text-base font-bold text-[#0F172A]">Audit Log (80 รายการล่าสุด)</h2>
+          <div className="space-y-2">
+            {auditLogs.map((a) => (
+              <div key={a.id} className="rounded-lg border border-[#E2E8F0] bg-slate-50/70 p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Badge variant={a.action === 'DELETE' ? 'red' : a.action === 'INSERT' ? 'green' : 'blue'}>
+                      {a.action}
+                    </Badge>
+                    <span className="font-mono font-bold text-[#0F172A]">{a.table_name}</span>
+                    <span className="text-[#475569]">{a.actor_email || 'system'}</span>
+                  </div>
+                  <span className="text-[#64748B]">{formatThaiDateTime(a.created_at)}</span>
+                </div>
+                {a.new_data && (
+                  <details className="mt-1.5">
+                    <summary className="cursor-pointer font-medium text-[#1E3A8A]">ดูรายละเอียดค่าเก่า / ค่าใหม่</summary>
+                    <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {a.old_data && (
+                        <pre className="overflow-x-auto rounded bg-white p-2 text-[10px]">{JSON.stringify(a.old_data, null, 2)}</pre>
+                      )}
+                      <pre className="overflow-x-auto rounded bg-white p-2 text-[10px]">{JSON.stringify(a.new_data, null, 2)}</pre>
+                    </div>
+                  </details>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+    </div>
+  )
+}

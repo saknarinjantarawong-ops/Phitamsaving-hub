@@ -1,0 +1,399 @@
+import React, { useCallback, useEffect, useState } from 'react'
+import { Edit3, Plus, Search, UserMinus, Users } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
+import { supabase } from '../lib/supabase'
+import { formatBaht, formatBahtUnit } from '../lib/format'
+import type { Member, Profile } from '../types/database'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  InputField,
+  Modal,
+  PageHeader,
+  SelectField,
+  Spinner,
+} from '../components/ui'
+
+export function MembersPage() {
+  const { isMemberManager } = useAuth()
+  const [loading, setLoading] = useState(true)
+  const [members, setMembers] = useState<Member[]>([])
+  const [officers, setOfficers] = useState<Profile[]>([])
+  const [search, setSearch] = useState('')
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [editMember, setEditMember] = useState<Partial<Member> | null>(null)
+  const [isCreating, setIsCreating] = useState(false)
+  const [resignMember, setResignMember] = useState<Member | null>(null)
+  const [resignPreview, setResignPreview] = useState<{
+    debt: number
+    interest: number
+    guarantee: number
+  } | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    const [mRes, oRes] = await Promise.all([
+      supabase.from('members').select('*').order('member_no', { ascending: true }),
+      supabase.from('profiles').select('*').order('full_name', { ascending: true }),
+    ])
+    setMembers((mRes.data ?? []) as Member[])
+    setOfficers((oRes.data ?? []) as Profile[])
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  const openCreateModal = () => {
+    const nextNo = members.length > 0 ? Math.max(...members.map((m) => m.member_no)) + 1 : 1
+    setIsCreating(true)
+    setEditMember({
+      member_no: nextNo,
+      prefix: 'นาย',
+      full_name: '',
+      nickname: '',
+      phone: '',
+      address: '',
+      monthly_savings_pledge: 100,
+      savings_balance: 0,
+      savings_officer_id: null,
+      cremation_status: 'active',
+    })
+  }
+
+  const handleSaveMember = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editMember) return
+    setSubmitting(true)
+    setFeedback(null)
+
+    if (isCreating) {
+      const { error } = await supabase.from('members').insert({
+        member_no: Number(editMember.member_no),
+        prefix: editMember.prefix ?? '',
+        full_name: editMember.full_name?.trim() ?? '',
+        nickname: editMember.nickname?.trim() ?? '',
+        phone: editMember.phone?.trim() ?? '',
+        address: editMember.address?.trim() ?? '',
+        monthly_savings_pledge: Number(editMember.monthly_savings_pledge ?? 0),
+        savings_officer_id: editMember.savings_officer_id || null,
+        cremation_status: editMember.cremation_status ?? 'active',
+      })
+      if (error) setFeedback({ type: 'error', text: error.message })
+      else {
+        setFeedback({ type: 'success', text: 'เพิ่มสมาชิกใหม่สำเร็จ' })
+        setEditMember(null)
+      }
+    } else if (editMember.id) {
+      const { error } = await supabase
+        .from('members')
+        .update({
+          prefix: editMember.prefix ?? '',
+          full_name: editMember.full_name?.trim() ?? '',
+          nickname: editMember.nickname?.trim() ?? '',
+          phone: editMember.phone?.trim() ?? '',
+          address: editMember.address?.trim() ?? '',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', editMember.id)
+      if (error) setFeedback({ type: 'error', text: error.message })
+      else {
+        setFeedback({ type: 'success', text: 'อัปเดตข้อมูลสมาชิกสำเร็จ' })
+        setEditMember(null)
+      }
+    }
+
+    setSubmitting(false)
+    loadData()
+  }
+
+  const openResignModal = async (m: Member) => {
+    setResignMember(m)
+    setResignPreview(null)
+    const [dRes, gRes, cRes] = await Promise.all([
+      supabase.from('v_member_debt_summary').select('total_active_debt').eq('member_id', m.id).maybeSingle(),
+      supabase.from('v_guarantor_liabilities').select('effective_liability').eq('guarantor_member_id', m.id),
+      supabase.from('contracts').select('id').eq('member_id', m.id).eq('status', 'active'),
+    ])
+    const contractIds = (cRes.data ?? []).map((c) => c.id)
+    let interest = 0
+    if (contractIds.length > 0) {
+      const { data: dues } = await supabase
+        .from('loan_interest_dues')
+        .select('amount_due')
+        .in('contract_id', contractIds)
+        .eq('status', 'unpaid')
+      interest = (dues ?? []).reduce((s, d) => s + Number(d.amount_due || 0), 0)
+    }
+    const debt = Number(dRes.data?.total_active_debt ?? 0)
+    const guarantee = (gRes.data ?? []).reduce((s, r) => s + Number(r.effective_liability || 0), 0)
+    setResignPreview({ debt, interest, guarantee })
+  }
+
+  const handleConfirmResign = async () => {
+    if (!resignMember) return
+    setSubmitting(true)
+    const { data, error } = await supabase.rpc('settle_and_resign_member', {
+      p_member_id: resignMember.id,
+      p_note: 'กลบหนี้และลาออกจากการเป็นสมาชิก',
+    })
+    setSubmitting(false)
+    if (error) {
+      setFeedback({ type: 'error', text: error.message })
+    } else {
+      const result = data as { refund_amount?: number }
+      setFeedback({
+        type: 'success',
+        text: `กลบหนี้และบันทึกการลาออกสำเร็จ • เงินคืนสมาชิก ${formatBahtUnit(result?.refund_amount ?? 0)}`,
+      })
+      setResignMember(null)
+    }
+    loadData()
+  }
+
+  const filtered = members.filter((m) => {
+    const q = search.trim().toLowerCase()
+    if (!q) return true
+    return (
+      String(m.member_no).includes(q) ||
+      m.full_name.toLowerCase().includes(q) ||
+      m.nickname.toLowerCase().includes(q) ||
+      m.phone.includes(q)
+    )
+  })
+
+  if (loading) return <Spinner label="กำลังโหลดทะเบียนสมาชิก..." />
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="ทะเบียนสมาชิก"
+        subtitle="เจ้าหน้าที่ทุกคนสามารถดูและอัปเดตข้อมูลสมาชิกให้เป็นปัจจุบันได้"
+        actions={
+          isMemberManager && (
+            <Button variant="primary" size="sm" onClick={openCreateModal}>
+              <Plus className="h-4 w-4" />
+              เพิ่มสมาชิกใหม่
+            </Button>
+          )
+        }
+      />
+
+      {feedback && (
+        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
+      )}
+
+      <Card className="p-4 sm:p-5">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="relative flex-1 max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#64748B]" />
+            <input
+              type="text"
+              placeholder="ค้นหาเลขสมาชิก, ชื่อ, ชื่อเล่น หรือเบอร์โทร..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm"
+            />
+          </div>
+          <Badge variant="blue">
+            <Users className="mr-1 h-3.5 w-3.5" />
+            {filtered.length} คน
+          </Badge>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left text-sm">
+            <thead className="border-b border-[#E2E8F0] bg-slate-50 text-xs text-[#475569]">
+              <tr>
+                <th className="px-3 py-2.5">เลขสมาชิก</th>
+                <th className="px-3 py-2.5">ชื่อ-สกุล</th>
+                <th className="px-3 py-2.5">เบอร์โทร</th>
+                <th className="px-3 py-2.5 text-right">สัจจะ / หุ้น</th>
+                <th className="px-3 py-2.5">ฌาปนกิจ</th>
+                <th className="px-3 py-2.5">สถานะ</th>
+                <th className="px-3 py-2.5 text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0]">
+              {filtered.map((m) => (
+                <tr key={m.id} className="hover:bg-slate-50/70">
+                  <td className="px-3 py-2.5 font-mono font-bold text-[#1E3A8A] tabular-nums">#{m.member_no}</td>
+                  <td className="px-3 py-2.5">
+                    <p className="font-semibold text-[#0F172A]">{m.prefix}{m.full_name}</p>
+                    {m.nickname && <p className="text-xs text-[#64748B]">ชื่อเล่น: {m.nickname}</p>}
+                  </td>
+                  <td className="px-3 py-2.5 text-xs tabular-nums">{m.phone || '-'}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums">
+                    <p className="font-semibold">{formatBahtUnit(m.savings_balance)}</p>
+                    <p className="text-xs text-[#64748B]">{formatBaht(m.shares)} หุ้น</p>
+                  </td>
+                  <td className="px-3 py-2.5">
+                    {m.cremation_status === 'active' && <Badge variant="green">ปกติ</Badge>}
+                    {m.cremation_status === 'forfeited' && <Badge variant="red">พ้นสิทธิ์</Badge>}
+                    {m.cremation_status === 'exempt' && <Badge variant="neutral">ยกเว้น</Badge>}
+                  </td>
+                  <td className="px-3 py-2.5">
+                    {m.status === 'active' ? <Badge variant="blue">สมาชิกปกติ</Badge> : <Badge variant="neutral">ลาออกแล้ว</Badge>}
+                  </td>
+                  <td className="px-3 py-2.5 text-right">
+                    <div className="inline-flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          setIsCreating(false)
+                          setEditMember(m)
+                        }}
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                        แก้ไข
+                      </Button>
+                      {isMemberManager && m.status === 'active' && (
+                        <Button size="sm" variant="ghost" onClick={() => openResignModal(m)}>
+                          <UserMinus className="h-3.5 w-3.5 text-red-600" />
+                          ลาออก
+                        </Button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Add / Edit Member Modal */}
+      <Modal
+        open={Boolean(editMember)}
+        onClose={() => setEditMember(null)}
+        title={isCreating ? 'เพิ่มสมาชิกใหม่' : `แก้ไขข้อมูลสมาชิก #${editMember?.member_no}`}
+      >
+        {editMember && (
+          <form onSubmit={handleSaveMember} className="space-y-3.5">
+            {isCreating && (
+              <InputField
+                label="เลขสมาชิก *"
+                type="number"
+                value={editMember.member_no ?? ''}
+                onChange={(e) => setEditMember({ ...editMember, member_no: Number(e.target.value) })}
+                required
+              />
+            )}
+            <div className="grid grid-cols-3 gap-2.5">
+              <InputField
+                label="คำนำหน้า"
+                value={editMember.prefix ?? ''}
+                onChange={(e) => setEditMember({ ...editMember, prefix: e.target.value })}
+              />
+              <InputField
+                label="ชื่อ-สกุล *"
+                value={editMember.full_name ?? ''}
+                onChange={(e) => setEditMember({ ...editMember, full_name: e.target.value })}
+                className="col-span-2"
+                required
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <InputField
+                label="ชื่อเล่น"
+                value={editMember.nickname ?? ''}
+                onChange={(e) => setEditMember({ ...editMember, nickname: e.target.value })}
+              />
+              <InputField
+                label="เบอร์โทรศัพท์"
+                value={editMember.phone ?? ''}
+                onChange={(e) => setEditMember({ ...editMember, phone: e.target.value })}
+              />
+            </div>
+            <InputField
+              label="ที่อยู่"
+              value={editMember.address ?? ''}
+              onChange={(e) => setEditMember({ ...editMember, address: e.target.value })}
+            />
+            {isCreating && (
+              <>
+                <InputField
+                  label="ยอดฝากสัจจะประจำเดือนเริ่มต้น (พหุคูณ 10)"
+                  type="number"
+                  step="10"
+                  min="0"
+                  value={editMember.monthly_savings_pledge ?? 0}
+                  onChange={(e) => setEditMember({ ...editMember, monthly_savings_pledge: Number(e.target.value) })}
+                />
+                <SelectField
+                  label="เจ้าหน้าที่ฝ่ายสัจจะผู้ดูแล"
+                  value={editMember.savings_officer_id ?? ''}
+                  onChange={(e) => setEditMember({ ...editMember, savings_officer_id: e.target.value || null })}
+                >
+                  <option value="">— เลือกภายหลัง —</option>
+                  {officers.map((o) => (
+                    <option key={o.id} value={o.id}>{o.prefix}{o.full_name}</option>
+                  ))}
+                </SelectField>
+              </>
+            )}
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setEditMember(null)}>
+                ยกเลิก
+              </Button>
+              <Button type="submit" variant="primary" disabled={submitting}>
+                {submitting ? 'กำลังบันทึก...' : 'บันทึกข้อมูล'}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Resign / Settle Debt Modal */}
+      <Modal
+        open={Boolean(resignMember)}
+        onClose={() => setResignMember(null)}
+        title={`ลาออก / กลบหนี้ — สมาชิก #${resignMember?.member_no}`}
+      >
+        {resignMember && (
+          <div className="space-y-4">
+            {!resignPreview ? (
+              <Spinner label="กำลังตรวจสอบภาระค้ำประกันและยอดหนี้..." />
+            ) : (
+              <>
+                {resignPreview.guarantee > 0 && (
+                  <Alert variant="error" title="ไม่สามารถลาออกได้">
+                    สมาชิกยังมีภาระค้ำประกันให้บุคคลอื่นอยู่ <strong>{formatBahtUnit(resignPreview.guarantee)}</strong> ต้องรอให้ผู้กู้มีเงินสัจจะ ≥ หนี้คงเหลือหรือปิดหนี้ก่อน
+                  </Alert>
+                )}
+                <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-slate-50 p-4 text-sm tabular-nums">
+                  <div className="flex justify-between"><span>เงินฝากสัจจะปัจจุบัน</span><strong>{formatBahtUnit(resignMember.savings_balance)}</strong></div>
+                  <div className="flex justify-between text-red-700"><span>หัก เงินต้นหนี้คงเหลือ</span><strong>- {formatBahtUnit(resignPreview.debt)}</strong></div>
+                  <div className="flex justify-between text-red-700"><span>หัก ดอกเบี้ยค้างชำระ</span><strong>- {formatBahtUnit(resignPreview.interest)}</strong></div>
+                  <div className="flex justify-between border-t border-[#CBD5E1] pt-2 text-base font-bold text-[#1E3A8A]">
+                    <span>ยอดเงินคืนสมาชิก</span>
+                    <span>{formatBahtUnit(resignMember.savings_balance - resignPreview.debt - resignPreview.interest)}</span>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => setResignMember(null)}>ยกเลิก</Button>
+                  <Button
+                    variant="danger"
+                    onClick={handleConfirmResign}
+                    disabled={
+                      submitting ||
+                      resignPreview.guarantee > 0 ||
+                      resignMember.savings_balance - resignPreview.debt - resignPreview.interest < 0
+                    }
+                  >
+                    {submitting ? 'กำลังดำเนินการ...' : 'ยืนยันกลบหนี้และลาออก'}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+}
