@@ -8,5 +8,10 @@
     "id": "0006_contract_import_and_overdue",
     "title": "ระบบนำเข้าสัญญาเงินกู้ CSV (ผู้ค้ำประกัน + แปลงเลขสัญญา 2 หลัก + ดอกเบี้ยค้างยกมา)",
     "file": "0006_contract_import_and_overdue.sql"
+  },
+  {
+    "id": "0007_create_staff_user_rpc",
+    "title": "ระบบสร้างบัญชีเจ้าหน้าที่และตั้งรหัสผ่านผ่านฐานข้อมูลโดยตรง (ไม่ต้องพึ่ง Edge Function)",
+    "file": "0007_create_staff_user_rpc.sql"
   }
 ]

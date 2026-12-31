@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardList,
+  KeyRound,
   Lock,
   Percent,
   Upload,
@@ -13,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { ensureStaffUserRpcInstalled, isMissingFnError } from '../lib/autoUpdater'
 import { useAuth } from '../contexts/AuthContext'
 import {
   formatPeriodLabel,
@@ -110,7 +112,9 @@ export function DevManagerPage() {
     loadAll()
   }, [loadAll])
 
-  // 1. Create Staff Account via secure Edge Function
+  // 1. Create Staff Account via secure PostgreSQL RPC (with on-the-fly auto-install & Edge Function fallback)
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
   const handleCreateStaff = async (e: React.FormEvent) => {
     e.preventDefault()
     setFeedback(null)
@@ -118,27 +122,82 @@ export function DevManagerPage() {
       setFeedback({ type: 'error', text: 'กรุณาเลือกอย่างน้อย 1 บทบาท/ฝ่ายงาน' })
       return
     }
+
+    const cleanEmail = staffEmail.trim().toLowerCase()
+    const rpcArgs = {
+      p_email: cleanEmail,
+      p_password: staffPassword,
+      p_full_name: staffName.trim(),
+      p_assigned_roles: staffRoles,
+      p_prefix: staffPrefix.trim(),
+      p_nickname: staffNickname.trim(),
+      p_phone: staffPhone.trim(),
+    }
+
     setSubmitting(true)
-    const { data, error } = await supabase.functions.invoke('create-staff-user', {
-      body: {
-        email: staffEmail.trim(),
-        password: staffPassword,
-        prefix: staffPrefix.trim(),
-        full_name: staffName.trim(),
-        nickname: staffNickname.trim(),
-        phone: staffPhone.trim(),
-        assigned_roles: staffRoles,
-      },
-    })
+    let rpcRes = await supabase.rpc('dev_create_staff_user', rpcArgs)
+
+    // Auto-install 0007_create_staff_user_rpc via 1-Click Auto Updater engine if missing
+    if (rpcRes.error && isMissingFnError(rpcRes.error)) {
+      const installRes = await ensureStaffUserRpcInstalled()
+      if (installRes.ok) {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          await sleep(650)
+          rpcRes = await supabase.rpc('dev_create_staff_user', rpcArgs)
+          if (!rpcRes.error || !isMissingFnError(rpcRes.error)) break
+        }
+      } else {
+        // Fallback to Edge Function if 1-Click Updater (0005) has not been bootstrapped yet
+        const { data, error: fnErr } = await supabase.functions.invoke('create-staff-user', {
+          body: {
+            email: cleanEmail,
+            password: staffPassword,
+            prefix: staffPrefix.trim(),
+            full_name: staffName.trim(),
+            nickname: staffNickname.trim(),
+            phone: staffPhone.trim(),
+            assigned_roles: staffRoles,
+          },
+        })
+        setSubmitting(false)
+        if (fnErr || data?.error) {
+          const rawMsg = String(data?.error || fnErr?.message || '')
+          const isEdgeNotDeployed =
+            rawMsg.includes('Failed to send a request to the Edge Function') ||
+            rawMsg.includes('FunctionsFetchError')
+          setFeedback({
+            type: 'error',
+            text: isEdgeNotDeployed
+              ? 'ยังไม่ได้เปิดใช้งานระบบฐานข้อมูลอัตโนมัติ (0005) — กรุณากดแท็บ "อัปเดตอัตโนมัติ 1 คลิก" ด้านซ้ายสุดเพื่อเปิดใช้งานครั้งแรก 1 ครั้ง แล้วจะสร้างบัญชีเจ้าหน้าที่จากหน้านี้ได้ทันทีโดยไม่ต้องใช้ Edge Function ครับ'
+              : rawMsg || 'สร้างบัญชีไม่สำเร็จ',
+          })
+          return
+        }
+        setFeedback({ type: 'success', text: `สร้างบัญชี ${cleanEmail} สำเร็จ` })
+        setStaffEmail('')
+        setStaffPassword('')
+        setStaffName('')
+        setStaffPrefix('')
+        setStaffNickname('')
+        setStaffPhone('')
+        setStaffRoles([])
+        loadAll()
+        return
+      }
+    }
+
     setSubmitting(false)
-    if (error || data?.error) {
+    if (rpcRes.error) {
       setFeedback({
         type: 'error',
-        text: data?.error || error?.message || 'สร้างบัญชีไม่สำเร็จ (ตรวจสอบว่า Deploy Edge Function create-staff-user แล้ว)',
+        text: isMissingFnError(rpcRes.error)
+          ? 'ติดตั้งฟังก์ชันสร้างบัญชีแล้ว ระบบกำลังรีเฟรชแคชฐานข้อมูล กรุณากดปุ่ม "สร้างบัญชีผู้ใช้" อีกครั้งครับ'
+          : rpcRes.error.message,
       })
       return
     }
-    setFeedback({ type: 'success', text: `สร้างบัญชี ${staffEmail} สำเร็จ` })
+
+    setFeedback({ type: 'success', text: `สร้างบัญชี ${cleanEmail} สำเร็จ พร้อมเข้าสู่ระบบได้ทันที` })
     setStaffEmail('')
     setStaffPassword('')
     setStaffName('')
@@ -147,6 +206,48 @@ export function DevManagerPage() {
     setStaffPhone('')
     setStaffRoles([])
     loadAll()
+  }
+
+  const handleResetStaffPassword = async (profile: Profile) => {
+    const newPassword = window.prompt(
+      `ตั้งรหัสผ่านใหม่สำหรับ ${profile.prefix}${profile.full_name} (${profile.email})\n(อย่างน้อย 6 ตัวอักษร):`
+    )
+    if (newPassword === null) return
+    if (newPassword.length < 6) {
+      setFeedback({ type: 'error', text: 'รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร' })
+      return
+    }
+
+    setSubmitting(true)
+    setFeedback(null)
+    let res = await supabase.rpc('dev_reset_staff_password', {
+      p_user_id: profile.id,
+      p_new_password: newPassword,
+    })
+
+    if (res.error && isMissingFnError(res.error)) {
+      const installRes = await ensureStaffUserRpcInstalled()
+      if (installRes.ok) {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          await sleep(650)
+          res = await supabase.rpc('dev_reset_staff_password', {
+            p_user_id: profile.id,
+            p_new_password: newPassword,
+          })
+          if (!res.error || !isMissingFnError(res.error)) break
+        }
+      }
+    }
+
+    setSubmitting(false)
+    if (res.error) {
+      setFeedback({ type: 'error', text: res.error.message })
+      return
+    }
+    setFeedback({
+      type: 'success',
+      text: `เปลี่ยนรหัสผ่านของ ${profile.prefix}${profile.full_name} (${profile.email}) เรียบร้อยแล้ว`,
+    })
   }
 
   const toggleUserRole = async (userId: string, role: AppRole, hasIt: boolean) => {
@@ -459,7 +560,7 @@ export function DevManagerPage() {
               </div>
               <Button type="submit" variant="primary" disabled={submitting}>
                 <UserPlus className="h-4 w-4" />
-                สร้างบัญชีผู้ใช้
+                {submitting ? 'กำลังสร้างบัญชี...' : 'สร้างบัญชีผู้ใช้'}
               </Button>
             </form>
           </Card>
@@ -471,7 +572,21 @@ export function DevManagerPage() {
                 const currentRoles = userRolesMap.get(p.id) ?? []
                 return (
                   <div key={p.id} className="rounded-xl border border-[#E2E8F0] p-3.5">
-                    <p className="font-bold text-[#0F172A]">{p.prefix}{p.full_name} <span className="text-xs font-normal text-[#64748B]">({p.email})</span></p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-bold text-[#0F172A]">
+                        {p.prefix}{p.full_name}{' '}
+                        <span className="text-xs font-normal text-[#64748B]">({p.email})</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleResetStaffPassword(p)}
+                        disabled={submitting}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] hover:bg-slate-50 disabled:opacity-50"
+                      >
+                        <KeyRound className="h-3.5 w-3.5 text-[#1E3A8A]" />
+                        ตั้งรหัสใหม่
+                      </button>
+                    </div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {ALL_ROLES.map((r) => {
                         const has = currentRoles.includes(r)
