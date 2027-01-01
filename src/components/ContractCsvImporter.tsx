@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { checkAutoUpdaterStatus, runMigrationsOneClick } from '../lib/autoUpdater'
 import {
   autoMatchOfficerProfile,
@@ -31,6 +32,7 @@ interface Props {
 
 export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) {
   const { refreshMyContractIndex, refreshProfile } = useAuth()
+  const { showLoading, updateProgress, showSuccess, showError } = useFeedbackModal()
   const [rows, setRows] = useState<ParsedContractImportRow[]>([])
   const [parseErrors, setParseErrors] = useState<string[]>([])
   const [officerMapping, setOfficerMapping] = useState<Record<string, string>>({})
@@ -38,8 +40,6 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
   const [onlyOverdue, setOnlyOverdue] = useState(false)
   const [loadingPreset, setLoadingPreset] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [progress, setProgress] = useState<string | null>(null)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const rateByCode = useMemo(() => {
     const map: Record<string, number> = { general: 1.0, emergency: 1.2, rubber_durian: 1.0 }
@@ -73,15 +73,16 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
 
   const handleLoadSaknarin171 = async () => {
     setLoadingPreset(true)
-    setFeedback(null)
     setParseErrors([])
+    showLoading('กำลังโหลดชุดข้อมูล 171 สัญญา...')
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}contracts_2570_saknarin.json?v=${Date.now()}`)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = (await res.json()) as ParsedContractImportRow[]
       setRows(data)
+      showSuccess(`โหลดชุดข้อมูล ${data.length} สัญญาเรียบร้อยแล้ว`)
     } catch (err) {
-      setFeedback({ type: 'error', text: `โหลดชุดข้อมูล 171 สัญญาไม่สำเร็จ: ${String(err)}` })
+      showError(`โหลดชุดข้อมูล 171 สัญญาไม่สำเร็จ: ${String(err)}`)
     } finally {
       setLoadingPreset(false)
     }
@@ -90,7 +91,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
   const handleCsvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    setFeedback(null)
+    showLoading(`กำลังอ่านไฟล์ ${file.name}...`)
     Papa.parse<string[]>(file, {
       header: false,
       skipEmptyLines: true,
@@ -99,6 +100,14 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
         setRows(parsed)
         setParseErrors(errors)
         setOfficerMapping({})
+        if (errors.length > 0 && parsed.length === 0) {
+          showError(`ไม่สามารถอ่านข้อมูลจากไฟล์ได้ (${errors.length} ข้อผิดพลาด)`)
+        } else {
+          showSuccess(`อ่านไฟล์สำเร็จ ${parsed.length} สัญญา`)
+        }
+      },
+      error: (err) => {
+        showError(`อ่านไฟล์ไม่สำเร็จ: ${err.message}`)
       },
     })
   }
@@ -150,27 +159,24 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
     if (rows.length === 0) return
     for (const [offName] of distinctOfficers) {
       if (!officerMapping[offName]) {
-        setFeedback({
-          type: 'error',
-          text: `กรุณาเลือกผูกบัญชีผู้ใช้สำหรับผู้รับผิดชอบสัญญา "${offName}" ก่อนกดนำเข้า`,
-        })
+        showError(`กรุณาเลือกผูกบัญชีผู้ใช้สำหรับผู้รับผิดชอบสัญญา "${offName}" ก่อนกดนำเข้า`)
         return
       }
     }
 
     setSubmitting(true)
-    setFeedback(null)
+    showLoading('กำลังตรวจสอบความพร้อมของฟังก์ชันนำเข้าสัญญา...', { progress: 0 })
 
     try {
       // 1) Auto-apply 0006 migration if 1-click engine is installed and 0006 is pending
-      setProgress('กำลังตรวจสอบความพร้อมของฟังก์ชันนำเข้าสัญญา...')
       const st = await checkAutoUpdaterStatus()
       if (st.engineInstalled && st.pending.length > 0) {
-        const { error: migErr } = await runMigrationsOneClick(st.pending, (m) => setProgress(m))
+        const { error: migErr } = await runMigrationsOneClick(st.pending, (m, pct) =>
+          updateProgress(pct ? Math.min(10, Math.round(pct * 0.1)) : 5, m)
+        )
         if (migErr) {
           setSubmitting(false)
-          setProgress(null)
-          setFeedback({ type: 'error', text: `อัปเดตฟังก์ชันฐานข้อมูลไม่สำเร็จ: ${migErr}` })
+          showError(`อัปเดตฟังก์ชันฐานข้อมูลไม่สำเร็จ: ${migErr}`)
           return
         }
       }
@@ -214,22 +220,23 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
 
       for (let i = 0; i < payload.length; i += batchSize) {
         const chunk = payload.slice(i, i + batchSize)
-        setProgress(
-          `กำลังนำเข้าสัญญา ${Math.min(i + chunk.length, payload.length)} / ${payload.length} รายการ...`
+        const current = Math.min(i + chunk.length, payload.length)
+        const pct = Math.round((current / Math.max(payload.length, 1)) * 100)
+        updateProgress(
+          pct,
+          `กำลังนำเข้าสัญญา ${current} / ${payload.length} รายการ...`,
+          `${current} / ${payload.length} สัญญา`
         )
         const { data, error } = await supabase.rpc('import_contracts_batch', {
           p_items: chunk,
         })
         if (error) {
           setSubmitting(false)
-          setProgress(null)
-          setFeedback({
-            type: 'error',
-            text:
-              error.code === 'PGRST202'
-                ? 'กรุณาเปิดใช้งานปุ่มอัปเดตอัตโนมัติ (แท็บแรก) ก่อนนำเข้าสัญญา'
-                : error.message,
-          })
+          showError(
+            error.code === 'PGRST202'
+              ? 'กรุณาเปิดใช้งานปุ่มอัปเดตอัตโนมัติ (แท็บแรก) ก่อนนำเข้าสัญญา'
+              : error.message
+          )
           return
         }
         const res = (data ?? {}) as {
@@ -245,16 +252,13 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
       await Promise.all([refreshMyContractIndex(), refreshProfile()])
       onImported?.()
 
-      setProgress(null)
       setSubmitting(false)
-      setFeedback({
-        type: 'success',
-        text: `นำเข้าสำเร็จครบ ${totalContracts} สัญญา • ผูกผู้ค้ำประกัน ${totalGuarantors} รายการ • ตั้งดอกเบี้ยค้างยกมา ${totalOverdue} สัญญา!`,
-      })
+      showSuccess(
+        `นำเข้าสำเร็จครบ ${totalContracts} สัญญา • ผูกผู้ค้ำประกัน ${totalGuarantors} รายการ • ตั้งดอกเบี้ยค้างยกมา ${totalOverdue} สัญญา!`
+      )
     } catch (err) {
-      setProgress(null)
       setSubmitting(false)
-      setFeedback({ type: 'error', text: String(err) })
+      showError(String(err))
     }
   }
 
@@ -278,18 +282,6 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
 
   return (
     <div className="space-y-4">
-      {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
-      )}
-
-      {progress && (
-        <Alert variant="info">
-          <div className="flex items-center gap-2 font-semibold">
-            <RotateCw className="h-4 w-4 animate-spin" />
-            <span>{progress}</span>
-          </div>
-        </Alert>
-      )}
 
       {/* Quick Action Bar: Preset 171 contracts OR upload CSV */}
       <Card className="border-[#1E3A8A]/20 p-5">

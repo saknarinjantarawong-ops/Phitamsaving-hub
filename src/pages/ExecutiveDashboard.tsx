@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { fetchAllMembers, supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import {
   formatBaht,
   formatBahtUnit,
@@ -55,6 +56,7 @@ const PIE_COLORS = ['#1E3A8A', '#D97706', '#059669']
 
 export function ExecutiveDashboard() {
   const { isPresident, isDevManager, activeBusinessDay } = useAuth()
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
   const [loading, setLoading] = useState(true)
   const [members, setMembers] = useState<Member[]>([])
   const [contracts, setContracts] = useState<Contract[]>([])
@@ -71,8 +73,6 @@ export function ExecutiveDashboard() {
     decision: 'approved' | 'rejected' | 'returned'
   } | null>(null)
   const [reviewNote, setReviewNote] = useState('')
-  const [actionError, setActionError] = useState<string | null>(null)
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   const loadData = useCallback(async () => {
@@ -111,8 +111,7 @@ export function ExecutiveDashboard() {
   const handleConfirmReview = async () => {
     if (!reviewModal) return
     setSubmitting(true)
-    setActionError(null)
-    setActionSuccess(null)
+    showLoading('กำลังบันทึกผลการพิจารณา...')
 
     if (reviewModal.type === 'loan') {
       const { data, error } = await supabase.rpc('review_loan_request', {
@@ -120,10 +119,10 @@ export function ExecutiveDashboard() {
         p_decision: reviewModal.decision,
         p_note: reviewNote.trim(),
       })
-      if (error) setActionError(error.message)
+      if (error) showError(error.message)
       else {
         const createdNo = (data as { contract_no?: string } | null)?.contract_no
-        setActionSuccess(
+        showSuccess(
           createdNo
             ? `อนุมัติคำขอและออกสัญญาเงินกู้เลขที่ ${createdNo} เรียบร้อยแล้ว`
             : 'ดำเนินการคำขอสินเชื่อเรียบร้อยแล้ว'
@@ -135,8 +134,8 @@ export function ExecutiveDashboard() {
         p_decision: reviewModal.decision === 'approved' ? 'approved' : 'rejected',
         p_note: reviewNote.trim(),
       })
-      if (error) setActionError(error.message)
-      else setActionSuccess('ดำเนินการคำขอถอนสัจจะบางส่วนเรียบร้อยแล้ว')
+      if (error) showError(error.message)
+      else showSuccess('ดำเนินการคำขอถอนสัจจะบางส่วนเรียบร้อยแล้ว')
     }
 
     setSubmitting(false)
@@ -195,9 +194,6 @@ export function ExecutiveDashboard() {
           </Button>
         }
       />
-
-      {actionSuccess && <Alert variant="success">{actionSuccess}</Alert>}
-      {actionError && <Alert variant="error">{actionError}</Alert>}
 
       {/* KPI Grid */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { ArrowRightLeft, FileCheck2, ShieldAlert, Send } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { fetchAllMembers, supabase } from '../lib/supabase'
 import { formatBahtUnit, formatContractNo, formatThaiDate, loanTypeLabel } from '../lib/format'
 import type {
@@ -12,7 +13,6 @@ import type {
   Profile,
 } from '../types/database'
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -26,6 +26,7 @@ import {
 
 export function LoanRequestsPage() {
   const { isCreditOfficer, activeBusinessDay } = useAuth()
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
   const [loading, setLoading] = useState(true)
   const [members, setMembers] = useState<Member[]>([])
   const [loanTypes, setLoanTypes] = useState<LoanType[]>([])
@@ -49,7 +50,6 @@ export function LoanRequestsPage() {
   const [guarantorIds, setGuarantorIds] = useState<string[]>([])
   const [purpose, setPurpose] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Transfer Contract Modal
   const [transferContract, setTransferContract] = useState<Contract | null>(null)
@@ -104,12 +104,12 @@ export function LoanRequestsPage() {
 
   const handleCreateRequest = async (e: React.FormEvent) => {
     e.preventDefault()
-    setFeedback(null)
     if (!selectedMemberId || !assignedOfficerId || !amount || Number(amount) <= 0) {
-      setFeedback({ type: 'error', text: 'กรุณาเลือกสมาชิก เจ้าหน้าที่ผู้ดูแล และระบุจำนวนเงินกู้' })
+      showError('กรุณาเลือกสมาชิก เจ้าหน้าที่ผู้ดูแล และระบุจำนวนเงินกู้')
       return
     }
     setSubmitting(true)
+    showLoading('กำลังส่งคำขอสินเชื่อ...')
     const { error } = await supabase.rpc('create_loan_request', {
       p_member_id: selectedMemberId,
       p_loan_type_code: loanTypeCode,
@@ -120,10 +120,10 @@ export function LoanRequestsPage() {
     })
     setSubmitting(false)
     if (error) {
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
       return
     }
-    setFeedback({ type: 'success', text: 'ส่งคำขอสินเชื่อไปยังประธานเพื่อพิจารณาเรียบร้อยแล้ว' })
+    showSuccess('ส่งคำขอสินเชื่อไปยังประธานเพื่อพิจารณาเรียบร้อยแล้ว')
     setSelectedMemberId('')
     setAmount('')
     setGuarantorIds([])
@@ -135,15 +135,16 @@ export function LoanRequestsPage() {
     e.preventDefault()
     if (!transferContract || !newOfficerId) return
     setSubmitting(true)
+    showLoading(`กำลังโอนย้ายสัญญา ${transferContract.contract_no}...`)
     const { error } = await supabase.rpc('transfer_contract', {
       p_contract_id: transferContract.id,
       p_new_officer_id: newOfficerId,
       p_reason: transferReason.trim(),
     })
     setSubmitting(false)
-    if (error) setFeedback({ type: 'error', text: error.message })
+    if (error) showError(error.message)
     else {
-      setFeedback({ type: 'success', text: `โอนย้ายสัญญา ${transferContract.contract_no} เรียบร้อยแล้ว` })
+      showSuccess(`โอนย้ายสัญญา ${transferContract.contract_no} เรียบร้อยแล้ว`)
       setTransferContract(null)
       setTransferReason('')
       setNewOfficerId('')
@@ -156,10 +157,6 @@ export function LoanRequestsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="คำขอสินเชื่อ & โอนย้ายสัญญา" />
-
-      {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
-      )}
 
       {isCreditOfficer && (
         <Card className="p-5">

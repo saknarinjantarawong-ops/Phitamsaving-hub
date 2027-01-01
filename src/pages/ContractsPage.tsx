@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Clock, FileText, Minus, Plus, Search, Undo2 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { supabase } from '../lib/supabase'
 import {
   calcMonthlyInterestCeil,
@@ -9,11 +10,12 @@ import {
   loanTypeLabel,
 } from '../lib/format'
 import type { Contract, LoanInterestDue, Member, Profile } from '../types/database'
-import { Alert, Badge, Button, Card, Modal, PageHeader, Spinner } from '../components/ui'
+import { Badge, Button, Card, Modal, PageHeader, Spinner } from '../components/ui'
 import { VoidRequestModal } from '../components/VoidRequestModal'
 
 export function ContractsPage() {
   const { user, isExecutive, isCreditOfficer, isDevManager, refreshMyContractIndex } = useAuth()
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
   const [loading, setLoading] = useState(true)
   const [contracts, setContracts] = useState<(Contract & { member?: Member; officer?: Profile })[]>([])
   const [duesByContract, setDuesByContract] = useState<Map<string, LoanInterestDue[]>>(new Map())
@@ -23,7 +25,6 @@ export function ContractsPage() {
   const [overdueTarget, setOverdueTarget] = useState<(Contract & { member?: Member }) | null>(null)
   const [overdueMonthsInput, setOverdueMonthsInput] = useState(0)
   const [savingOverdue, setSavingOverdue] = useState(false)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const loadData = useCallback(async () => {
     if (!user) return
@@ -81,20 +82,19 @@ export function ContractsPage() {
   const handleSaveOverdue = async () => {
     if (!overdueTarget) return
     setSavingOverdue(true)
-    setFeedback(null)
+    showLoading(`กำลังบันทึกดอกเบี้ยค้างชำระสัญญา ${overdueTarget.contract_no}...`)
     const { error } = await supabase.rpc('set_contract_brought_forward_dues', {
       p_contract_id: overdueTarget.id,
       p_overdue_months: overdueMonthsInput,
     })
     setSavingOverdue(false)
     if (error) {
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
       return
     }
-    setFeedback({
-      type: 'success',
-      text: `บันทึกดอกเบี้ยค้างชำระยกมาของสัญญา ${overdueTarget.contract_no} จำนวน ${overdueMonthsInput} เดือน เรียบร้อยแล้ว`,
-    })
+    showSuccess(
+      `บันทึกดอกเบี้ยค้างชำระยกมาของสัญญา ${overdueTarget.contract_no} จำนวน ${overdueMonthsInput} เดือน เรียบร้อยแล้ว`
+    )
     setOverdueTarget(null)
     await Promise.all([loadData(), refreshMyContractIndex()])
   }
@@ -115,10 +115,6 @@ export function ContractsPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="สัญญาเงินกู้" />
-
-      {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
-      )}
 
       <Card className="p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -318,10 +314,7 @@ export function ContractsPage() {
             : ''
         }
         onSuccess={() =>
-          setFeedback({
-            type: 'success',
-            text: 'ส่งคำขอยกเลิกสัญญาไปยัง DevManager เรียบร้อยแล้ว',
-          })
+          showSuccess('ส่งคำขอยกเลิกสัญญาไปยัง DevManager เรียบร้อยแล้ว')
         }
       />
     </div>

@@ -9,6 +9,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { supabase } from '../lib/supabase'
 import {
   compareMemberNo,
@@ -43,6 +44,7 @@ export function PaymentsPage() {
     isDevManager,
     refreshMyContractIndex,
   } = useAuth()
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
 
   const [memberNoInput, setMemberNoInput] = useState('')
   const [selectedMemberNo, setSelectedMemberNo] = useState<string | null>(null)
@@ -51,7 +53,6 @@ export function PaymentsPage() {
   const [principalPaid, setPrincipalPaid] = useState<string>('')
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [overduePopup, setOverduePopup] = useState<{
     memberNo: string
     memberName: string
@@ -98,7 +99,6 @@ export function PaymentsPage() {
 
   const selectMemberByNo = (code: string) => {
     const clean = code.trim()
-    setFeedback(null)
     setSelectedMemberNo(clean)
     setMemberNoInput(clean)
     const list = myContractIndexByMemberNo.get(clean) ?? []
@@ -134,7 +134,7 @@ export function PaymentsPage() {
     e.preventDefault()
     const code = memberNoInput.trim()
     if (!code) {
-      setFeedback({ type: 'error', text: 'กรุณากรอกเลขสมาชิก เช่น 1, 359 หรือ ส1' })
+      showError('กรุณากรอกเลขสมาชิก เช่น 1, 359 หรือ ส1')
       return
     }
     selectMemberByNo(code)
@@ -150,25 +150,22 @@ export function PaymentsPage() {
   const handleRecordPayment = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!activeContract) return
-    setFeedback(null)
 
     if (!activeBusinessDay) {
-      setFeedback({ type: 'error', text: 'ยังไม่มีรอบวันทำการที่เปิดอยู่ กรุณาติดต่อ DevManager' })
+      showError('ยังไม่มีรอบวันทำการที่เปิดอยู่ กรุณาติดต่อ DevManager')
       return
     }
     if (parsedPrincipal > 0 && !allInterestCleared) {
-      setFeedback({
-        type: 'error',
-        text: `ต้องชำระดอกเบี้ยที่ค้างทั้งหมด (${totalUnpaidMonths} เดือน) ก่อน จึงจะชำระเงินต้นได้`,
-      })
+      showError(`ต้องชำระดอกเบี้ยที่ค้างทั้งหมด (${totalUnpaidMonths} เดือน) ก่อน จึงจะชำระเงินต้นได้`)
       return
     }
     if (interestMonths === 0 && parsedPrincipal <= 0) {
-      setFeedback({ type: 'error', text: 'กรุณาเลือกชำระดอกเบี้ยหรือกรอกยอดเงินต้นอย่างน้อย 1 รายการ' })
+      showError('กรุณาเลือกชำระดอกเบี้ยหรือกรอกยอดเงินต้นอย่างน้อย 1 รายการ')
       return
     }
 
     setSubmitting(true)
+    showLoading(`กำลังบันทึกรับชำระสัญญา ${activeContract.contract_no}...`)
     const { error } = await supabase.rpc('record_loan_payment', {
       p_contract_id: activeContract.id,
       p_interest_months: interestMonths,
@@ -178,14 +175,13 @@ export function PaymentsPage() {
     setSubmitting(false)
 
     if (error) {
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
       return
     }
 
-    setFeedback({
-      type: 'success',
-      text: `บันทึกรับชำระสัญญา ${activeContract.contract_no} รวม ${formatBahtUnit(totalPayNow)} สำเร็จ (เขียนลงสมุดสมาชิกได้เลย)`,
-    })
+    showSuccess(
+      `บันทึกรับชำระสัญญา ${activeContract.contract_no} รวม ${formatBahtUnit(totalPayNow)} สำเร็จ (เขียนลงสมุดสมาชิกได้เลย)`
+    )
     setNotes('')
     setPrincipalPaid('')
     await Promise.all([refreshMyContractIndex(), loadRecentPayments()])
@@ -214,10 +210,6 @@ export function PaymentsPage() {
 
       {!activeBusinessDay && (
         <Alert variant="warning">รอบวันทำการยังไม่เปิด</Alert>
-      )}
-
-      {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
       )}
 
       {/* Search by Member No */}
@@ -517,7 +509,7 @@ export function PaymentsPage() {
             ? `รับชำระวันที่ ${formatThaiDate(voidTarget.payment_date)} จำนวน ${formatBahtUnit(voidTarget.total_paid)}`
             : ''
         }
-        onSuccess={() => setFeedback({ type: 'success', text: 'ส่งคำขอยกเลิกไปยัง DevManager เรียบร้อยแล้ว' })}
+        onSuccess={() => showSuccess('ส่งคำขอยกเลิกไปยัง DevManager เรียบร้อยแล้ว')}
       />
     </div>
   )

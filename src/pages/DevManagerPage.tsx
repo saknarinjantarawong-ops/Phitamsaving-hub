@@ -16,6 +16,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { ensureStaffUserRpcInstalled, isMissingFnError } from '../lib/autoUpdater'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import {
   formatPeriodLabel,
   formatThaiDate,
@@ -34,7 +35,6 @@ import {
   type VoidRequest,
 } from '../types/database'
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -49,9 +49,9 @@ type TabKey = 'autoupdate' | 'users' | 'bday' | 'rates' | 'voids' | 'csv' | 'aud
 
 export function DevManagerPage() {
   const { refreshActiveBusinessDay, refreshMyContractIndex } = useAuth()
+  const { showLoading, updateProgress, showSuccess, showError } = useFeedbackModal()
   const [tab, setTab] = useState<TabKey>('autoupdate')
   const [loading, setLoading] = useState(true)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [userRolesMap, setUserRolesMap] = useState<Map<string, AppRole[]>>(new Map())
@@ -117,9 +117,8 @@ export function DevManagerPage() {
 
   const handleCreateStaff = async (e: React.FormEvent) => {
     e.preventDefault()
-    setFeedback(null)
     if (staffRoles.length === 0) {
-      setFeedback({ type: 'error', text: 'กรุณาเลือกอย่างน้อย 1 บทบาท/ฝ่ายงาน' })
+      showError('กรุณาเลือกอย่างน้อย 1 บทบาท/ฝ่ายงาน')
       return
     }
 
@@ -135,6 +134,7 @@ export function DevManagerPage() {
     }
 
     setSubmitting(true)
+    showLoading(`กำลังสร้างบัญชีเจ้าหน้าที่ ${cleanEmail}...`)
 
     // Ensure latest migration (0008: force first-login password change & non-duplicate rule) is installed first
     const installRes = await ensureStaffUserRpcInstalled()
@@ -170,18 +170,16 @@ export function DevManagerPage() {
           const isEdgeNotDeployed =
             rawMsg.includes('Failed to send a request to the Edge Function') ||
             rawMsg.includes('FunctionsFetchError')
-          setFeedback({
-            type: 'error',
-            text: isEdgeNotDeployed
+          showError(
+            isEdgeNotDeployed
               ? 'ยังไม่ได้เปิดใช้งานระบบฐานข้อมูลอัตโนมัติ (0005) — กรุณากดแท็บ "อัปเดตอัตโนมัติ 1 คลิก" ด้านซ้ายสุดเพื่อเปิดใช้งานครั้งแรก 1 ครั้ง แล้วจะสร้างบัญชีเจ้าหน้าที่จากหน้านี้ได้ทันทีโดยไม่ต้องใช้ Edge Function ครับ'
-              : rawMsg || 'สร้างบัญชีไม่สำเร็จ',
-          })
+              : rawMsg || 'สร้างบัญชีไม่สำเร็จ'
+          )
           return
         }
-        setFeedback({
-          type: 'success',
-          text: `สร้างบัญชี ${cleanEmail} สำเร็จ (ระบบจะบังคับเปลี่ยนรหัสผ่านใหม่ทันทีเมื่อล็อกอินครั้งแรก)`,
-        })
+        showSuccess(
+          `สร้างบัญชี ${cleanEmail} สำเร็จ (ระบบจะบังคับเปลี่ยนรหัสผ่านใหม่ทันทีเมื่อล็อกอินครั้งแรก)`
+        )
         setStaffEmail('')
         setStaffPassword('')
         setStaffName('')
@@ -196,19 +194,17 @@ export function DevManagerPage() {
 
     setSubmitting(false)
     if (rpcRes.error) {
-      setFeedback({
-        type: 'error',
-        text: isMissingFnError(rpcRes.error)
+      showError(
+        isMissingFnError(rpcRes.error)
           ? 'ติดตั้งฟังก์ชันสร้างบัญชีแล้ว ระบบกำลังรีเฟรชแคชฐานข้อมูล กรุณากดปุ่ม "สร้างบัญชีผู้ใช้" อีกครั้งครับ'
-          : rpcRes.error.message,
-      })
+          : rpcRes.error.message
+      )
       return
     }
 
-    setFeedback({
-      type: 'success',
-      text: `สร้างบัญชี ${cleanEmail} สำเร็จ • เมื่อผู้ใช้ล็อกอินครั้งแรก ระบบจะบังคับให้ตั้งรหัสผ่านใหม่ทันที`,
-    })
+    showSuccess(
+      `สร้างบัญชี ${cleanEmail} สำเร็จ • เมื่อผู้ใช้ล็อกอินครั้งแรก ระบบจะบังคับให้ตั้งรหัสผ่านใหม่ทันที`
+    )
     setStaffEmail('')
     setStaffPassword('')
     setStaffName('')
@@ -225,12 +221,12 @@ export function DevManagerPage() {
     )
     if (newPassword === null) return
     if (newPassword.length < 6) {
-      setFeedback({ type: 'error', text: 'รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร' })
+      showError('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร')
       return
     }
 
     setSubmitting(true)
-    setFeedback(null)
+    showLoading(`กำลังรีเซ็ตรหัสผ่านของ ${profile.email}...`)
 
     const installRes = await ensureStaffUserRpcInstalled()
     if (installRes.ok && installRes.newlyInstalled) {
@@ -255,24 +251,25 @@ export function DevManagerPage() {
 
     setSubmitting(false)
     if (res.error) {
-      setFeedback({ type: 'error', text: res.error.message })
+      showError(res.error.message)
       return
     }
-    setFeedback({
-      type: 'success',
-      text: `ตั้งรหัสผ่านเริ่มต้นใหม่ของ ${profile.prefix}${profile.full_name} (${profile.email}) เรียบร้อยแล้ว`,
-    })
+    showSuccess(
+      `ตั้งรหัสผ่านเริ่มต้นใหม่ของ ${profile.prefix}${profile.full_name} (${profile.email}) เรียบร้อยแล้ว`
+    )
     loadAll()
   }
 
   const toggleUserRole = async (userId: string, role: AppRole, hasIt: boolean) => {
-    setFeedback(null)
+    showLoading('กำลังอัปเดตบทบาทผู้ใช้...')
     if (hasIt) {
       const { error } = await supabase.from('user_roles').delete().eq('user_id', userId).eq('role', role)
-      if (error) setFeedback({ type: 'error', text: error.message })
+      if (error) showError(error.message)
+      else showSuccess('อัปเดตบทบาทผู้ใช้สำเร็จ')
     } else {
       const { error } = await supabase.from('user_roles').insert({ user_id: userId, role })
-      if (error) setFeedback({ type: 'error', text: error.message })
+      if (error) showError(error.message)
+      else showSuccess('อัปเดตบทบาทผู้ใช้สำเร็จ')
     }
     loadAll()
   }
@@ -281,7 +278,7 @@ export function DevManagerPage() {
   const handleOpenBday = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitting(true)
-    setFeedback(null)
+    showLoading('กำลังเปิดรอบวันทำการใหม่...')
     const { error } = await supabase.rpc('open_business_day', {
       p_year_be: Number(bdayYearBE),
       p_month: Number(bdayMonth),
@@ -291,25 +288,25 @@ export function DevManagerPage() {
     })
     setSubmitting(false)
     if (error) {
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
       return
     }
-    setFeedback({
-      type: 'success',
-      text: 'เปิดรอบวันทำการใหม่และตั้งดอกเบี้ยประจำรอบ (ปัดขึ้นบาทเต็ม) อัตโนมัติเรียบร้อยแล้ว',
-    })
+    showSuccess(
+      'เปิดรอบวันทำการใหม่และตั้งดอกเบี้ยประจำรอบ (ปัดขึ้นบาทเต็ม) อัตโนมัติเรียบร้อยแล้ว'
+    )
     setBdayNotes('')
     await Promise.all([refreshActiveBusinessDay(), refreshMyContractIndex(), loadAll()])
   }
 
   const handleUpdateDeaths = async (bdayId: string, deaths: number) => {
+    showLoading('กำลังอัปเดตจำนวนศพประจำเดือน...')
     const { error } = await supabase
       .from('business_days')
       .update({ cremation_deaths: Math.max(0, deaths) })
       .eq('id', bdayId)
-    if (error) setFeedback({ type: 'error', text: error.message })
+    if (error) showError(error.message)
     else {
-      setFeedback({ type: 'success', text: 'อัปเดตจำนวนศพประจำเดือนแล้ว' })
+      showSuccess('อัปเดตจำนวนศพประจำเดือนแล้ว')
       await refreshActiveBusinessDay()
       loadAll()
     }
@@ -318,29 +315,30 @@ export function DevManagerPage() {
   const handleCloseBday = async (bdayId: string) => {
     if (!window.confirm('ยืนยันปิดรอบวันทำการ? ระบบจะล็อกรอบและตัดสิทธิ์ฌาปนกิจสมาชิกที่ยังไม่ได้ชำระทันที')) return
     setSubmitting(true)
+    showLoading('กำลังปิดรอบวันทำการ...')
     const { data, error } = await supabase.rpc('close_business_day', { p_business_day_id: bdayId })
     setSubmitting(false)
     if (error) {
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
       return
     }
     const res = data as { forfeited_cremation_count?: number }
-    setFeedback({
-      type: 'success',
-      text: `ปิดรอบวันทำการเรียบร้อยแล้ว • ตัดสิทธิ์ฌาปนกิจผู้ขาดส่ง ${res?.forfeited_cremation_count ?? 0} คน`,
-    })
+    showSuccess(
+      `ปิดรอบวันทำการเรียบร้อยแล้ว • ตัดสิทธิ์ฌาปนกิจผู้ขาดส่ง ${res?.forfeited_cremation_count ?? 0} คน`
+    )
     await Promise.all([refreshActiveBusinessDay(), loadAll()])
   }
 
   // 3. Interest Rates
   const handleUpdateRate = async (code: string, rate: number) => {
+    showLoading('กำลังอัปเดตอัตราดอกเบี้ย...')
     const { error } = await supabase
       .from('loan_types')
       .update({ interest_rate_percent: rate, updated_at: new Date().toISOString() })
       .eq('code', code)
-    if (error) setFeedback({ type: 'error', text: error.message })
+    if (error) showError(error.message)
     else {
-      setFeedback({ type: 'success', text: 'อัปเดตอัตราดอกเบี้ยสำเร็จ' })
+      showSuccess('อัปเดตอัตราดอกเบี้ยสำเร็จ')
       loadAll()
     }
   }
@@ -348,18 +346,20 @@ export function DevManagerPage() {
   // 4. Void Approvals
   const handleVoidDecision = async (id: string, decision: 'approved' | 'rejected') => {
     setSubmitting(true)
+    showLoading(decision === 'approved' ? 'กำลังอนุมัติคำขอยกเลิก...' : 'กำลังปฏิเสธคำขอยกเลิก...')
     const { error } = await supabase.rpc('approve_void_request', {
       p_void_id: id,
       p_decision: decision,
       p_review_note: decision === 'approved' ? 'อนุมัติโดย DevManager' : 'ปฏิเสธคำขอยกเลิก',
     })
     setSubmitting(false)
-    if (error) setFeedback({ type: 'error', text: error.message })
+    if (error) showError(error.message)
     else {
-      setFeedback({
-        type: 'success',
-        text: decision === 'approved' ? 'อนุมัติยกเลิกและปรับยอดอัตโนมัติเรียบร้อยแล้ว' : 'ปฏิเสธคำขอยกเลิกแล้ว',
-      })
+      showSuccess(
+        decision === 'approved'
+          ? 'อนุมัติยกเลิกและปรับยอดอัตโนมัติเรียบร้อยแล้ว'
+          : 'ปฏิเสธคำขอยกเลิกแล้ว'
+      )
       await Promise.all([refreshMyContractIndex(), loadAll()])
     }
   }
@@ -368,12 +368,17 @@ export function DevManagerPage() {
   const handleCsvFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
+    showLoading(`กำลังอ่านไฟล์ ${file.name}...`)
     Papa.parse<Record<string, string>>(file, {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
         setCsvHeaders(results.meta.fields ?? [])
         setCsvPreviewRows(results.data)
+        showSuccess(`อ่านไฟล์สำเร็จ ${results.data.length} รายการ`)
+      },
+      error: (err) => {
+        showError(`อ่านไฟล์ไม่สำเร็จ: ${err.message}`)
       },
     })
   }
@@ -381,7 +386,6 @@ export function DevManagerPage() {
   const handleImportCsv = async () => {
     if (csvPreviewRows.length === 0) return
     setSubmitting(true)
-    setFeedback(null)
 
     if (csvTarget === 'members') {
       const rows = csvPreviewRows
@@ -398,10 +402,22 @@ export function DevManagerPage() {
         }))
         .filter((r) => r.member_no.length > 0 && r.full_name.length > 0)
 
+      showLoading('กำลังนำเข้าข้อมูลสมาชิก...', {
+        progress: 0,
+        detail: `0 / ${rows.length} รายการ`,
+      })
+
       const chunkSize = 300
       let importErr: string | null = null
       for (let i = 0; i < rows.length; i += chunkSize) {
         const chunk = rows.slice(i, i + chunkSize)
+        const current = Math.min(i + chunk.length, rows.length)
+        const pct = Math.round((current / Math.max(rows.length, 1)) * 100)
+        updateProgress(
+          pct,
+          `กำลังนำเข้าข้อมูลสมาชิก ${current} / ${rows.length} รายการ...`,
+          `${current} / ${rows.length} รายการ`
+        )
         const { error } = await supabase.from('members').upsert(chunk, { onConflict: 'member_no' })
         if (error) {
           importErr = error.message
@@ -409,17 +425,16 @@ export function DevManagerPage() {
         }
       }
       setSubmitting(false)
-      if (importErr) setFeedback({ type: 'error', text: importErr })
+      if (importErr) showError(importErr)
       else {
-        setFeedback({ type: 'success', text: `นำเข้าข้อมูลสมาชิกสำเร็จ ${rows.length} รายการ` })
+        showSuccess(`นำเข้าข้อมูลสมาชิกสำเร็จ ${rows.length} รายการ`)
         setCsvPreviewRows([])
       }
     } else {
       setSubmitting(false)
-      setFeedback({
-        type: 'error',
-        text: 'โครงสร้างตารางนำเข้าสัญญาเดิม (.csv) สามารถส่งรูปแบบคอลัมน์จริงให้ปรับ mapping เพิ่มเติมได้เลยครับ',
-      })
+      showError(
+        'โครงสร้างตารางนำเข้าสัญญาเดิม (.csv) สามารถส่งรูปแบบคอลัมน์จริงให้ปรับ mapping เพิ่มเติมได้เลยครับ'
+      )
     }
   }
 
@@ -438,10 +453,6 @@ export function DevManagerPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="จัดการระบบ (DevManager)" />
-
-      {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
-      )}
 
       {/* Tab bar */}
       <div className="flex gap-2 overflow-x-auto pb-1">

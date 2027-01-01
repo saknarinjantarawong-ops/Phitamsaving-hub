@@ -43,6 +43,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes feedback-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.feedback-progress-indeterminate {
+  animation: feedback-indeterminate 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

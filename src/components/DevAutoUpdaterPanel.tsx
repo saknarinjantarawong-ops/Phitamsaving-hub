@@ -9,6 +9,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { formatThaiDateTime } from '../lib/format'
 import {
   checkAutoUpdaterStatus,
@@ -17,7 +18,6 @@ import {
   type AutoUpdaterStatus,
 } from '../lib/autoUpdater'
 import {
-  Alert,
   Button,
   Card,
 } from './ui'
@@ -33,13 +33,10 @@ export function DevAutoUpdaterPanel({
   onOpenContractImport?: () => void
 }) {
   const { refreshUserData } = useAuth()
+  const { showLoading, updateProgress, showSuccess, showError } = useFeedbackModal()
   const [status, setStatus] = useState<AutoUpdaterStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
-  const [progressMsg, setProgressMsg] = useState<string | null>(null)
-  const [resultMsg, setResultMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    null
-  )
 
   // One-time bootstrap SQL copy state (only used before 0005 is installed)
   const [bootstrapSql, setBootstrapSql] = useState('')
@@ -91,22 +88,20 @@ export function DevAutoUpdaterPanel({
     if (!status) return
     const list = forceAll ? status.manifest : status.pending
     if (list.length === 0) {
-      setResultMsg({ type: 'success', text: 'ระบบเป็นเวอร์ชันล่าสุดครบทุกรายการแล้ว' })
+      showSuccess('ระบบเป็นเวอร์ชันล่าสุดครบทุกรายการแล้ว')
       return
     }
     setRunning(true)
-    setResultMsg(null)
-    const { appliedCount, error } = await runMigrationsOneClick(list, (msg) => setProgressMsg(msg))
-    setProgressMsg(null)
+    showLoading('กำลังเตรียมอัปเดตฐานข้อมูล...', { progress: 0 })
+    const { appliedCount, error } = await runMigrationsOneClick(list, (msg, pct) =>
+      updateProgress(pct ?? 0, msg)
+    )
     setRunning(false)
 
     if (error) {
-      setResultMsg({ type: 'error', text: `อัปเดตไม่สำเร็จ: ${error}` })
+      showError(`อัปเดตไม่สำเร็จ: ${error}`)
     } else {
-      setResultMsg({
-        type: 'success',
-        text: `อัปเดตฐานข้อมูลสำเร็จ ${appliedCount} รายการ`,
-      })
+      showSuccess(`อัปเดตฐานข้อมูลสำเร็จ ${appliedCount} รายการ`)
       await Promise.all([loadStatus(), refreshUserData()])
       onAfterRun?.()
     }
@@ -114,18 +109,16 @@ export function DevAutoUpdaterPanel({
 
   const handleSync910Members = async () => {
     setRunning(true)
-    setResultMsg(null)
-    const { total, error } = await syncDefault910MembersOneClick((msg) => setProgressMsg(msg))
-    setProgressMsg(null)
+    showLoading('กำลังเตรียมซิงค์รายชื่อสมาชิกตั้งต้น...', { progress: 0 })
+    const { total, error } = await syncDefault910MembersOneClick((msg, pct) =>
+      updateProgress(pct ?? 0, msg)
+    )
     setRunning(false)
 
     if (error) {
-      setResultMsg({ type: 'error', text: `ซิงค์สมาชิกไม่สำเร็จ: ${error}` })
+      showError(`ซิงค์สมาชิกไม่สำเร็จ: ${error}`)
     } else {
-      setResultMsg({
-        type: 'success',
-        text: `ซิงค์สมาชิกสำเร็จ ${total} คน`,
-      })
+      showSuccess(`ซิงค์สมาชิกสำเร็จ ${total} คน`)
       await refreshUserData()
       onAfterRun?.()
     }
@@ -133,20 +126,6 @@ export function DevAutoUpdaterPanel({
 
   return (
     <div className="space-y-4">
-      {resultMsg && (
-        <Alert variant={resultMsg.type === 'success' ? 'success' : 'error'}>
-          {resultMsg.text}
-        </Alert>
-      )}
-
-      {progressMsg && (
-        <Alert variant="info">
-          <div className="flex items-center gap-2 font-semibold">
-            <RotateCw className="h-4 w-4 animate-spin" />
-            <span>{progressMsg}</span>
-          </div>
-        </Alert>
-      )}
 
       <Card className="overflow-hidden border-[#1E3A8A]/25 p-0">
         <div className="bg-gradient-to-r from-[#0F172A] to-[#1E3A8A] px-5 py-4 text-white">

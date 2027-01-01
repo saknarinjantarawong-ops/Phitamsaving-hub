@@ -10,6 +10,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { fetchAllMembers, supabase } from '../lib/supabase'
 import { formatBaht, formatBahtUnit, formatThaiDate } from '../lib/format'
 import type {
@@ -32,13 +33,13 @@ import { VoidRequestModal } from '../components/VoidRequestModal'
 
 export function SavingsPage() {
   const { user, activeBusinessDay, isDevManager, isExecutive } = useAuth()
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
   const [loading, setLoading] = useState(true)
   const [members, setMembers] = useState<Member[]>([])
   const [search, setSearch] = useState('')
   const [paidCremationMemberIds, setPaidCremationMemberIds] = useState<Set<string>>(new Set())
   const [transactions, setTransactions] = useState<SavingsTransaction[]>([])
   const [withdrawals, setWithdrawals] = useState<(PartialWithdrawalRequest & { member?: Member })[]>([])
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Modals
   const [depositMember, setDepositMember] = useState<Member | null>(null)
@@ -100,7 +101,6 @@ export function SavingsPage() {
     setPayCremationToo(
       Boolean(activeBusinessDay && activeBusinessDay.cremation_deaths > 0 && m.cremation_status === 'active' && !paidCremationMemberIds.has(m.id))
     )
-    setFeedback(null)
   }
 
   const handleDeposit = async (e: React.FormEvent) => {
@@ -108,10 +108,11 @@ export function SavingsPage() {
     if (!depositMember) return
     const amt = Number(depositAmount)
     if (!amt || amt <= 0 || amt % 10 !== 0) {
-      setFeedback({ type: 'error', text: 'ยอดฝากต้องมากกว่า 0 และเป็นพหุคูณของ 10 บาท (10 บาท = 1 หุ้น)' })
+      showError('ยอดฝากต้องมากกว่า 0 และเป็นพหุคูณของ 10 บาท (10 บาท = 1 หุ้น)')
       return
     }
     setSubmitting(true)
+    showLoading(`กำลังบันทึกรับฝากสัจจะสมาชิก #${depositMember.member_no}...`)
     const { error } = await supabase.rpc('record_savings_deposit', {
       p_member_id: depositMember.id,
       p_amount: amt,
@@ -119,7 +120,7 @@ export function SavingsPage() {
     })
     if (error) {
       setSubmitting(false)
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
       return
     }
     if (
@@ -134,7 +135,7 @@ export function SavingsPage() {
         p_notes: 'ชำระพร้อมเงินฝากสัจจะ',
       })
       if (cpErr) {
-        setFeedback({ type: 'error', text: `รับฝากสัจจะสำเร็จ แต่ฌาปนกิจไม่สำเร็จ: ${cpErr.message}` })
+        showError(`รับฝากสัจจะสำเร็จ แต่ฌาปนกิจไม่สำเร็จ: ${cpErr.message}`)
         setSubmitting(false)
         setDepositMember(null)
         loadData()
@@ -143,7 +144,7 @@ export function SavingsPage() {
     }
     setSubmitting(false)
     setDepositMember(null)
-    setFeedback({ type: 'success', text: `รับฝากสัจจะสมาชิก #${depositMember.member_no} สำเร็จ` })
+    showSuccess(`รับฝากสัจจะสมาชิก #${depositMember.member_no} สำเร็จ`)
     loadData()
   }
 
@@ -151,17 +152,18 @@ export function SavingsPage() {
     e.preventDefault()
     if (!pledgeMember) return
     setSubmitting(true)
+    showLoading('กำลังอัปเดตยอดฝากประจำเดือน...')
     const { error } = await supabase.rpc('update_monthly_pledge', {
       p_member_id: pledgeMember.id,
       p_new_pledge: Number(newPledge),
     })
     setSubmitting(false)
     if (error) {
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
       return
     }
     setPledgeMember(null)
-    setFeedback({ type: 'success', text: 'อัปเดตยอดฝากประจำเดือนเรียบร้อยแล้ว' })
+    showSuccess('อัปเดตยอดฝากประจำเดือนเรียบร้อยแล้ว')
     loadData()
   }
 
@@ -182,6 +184,7 @@ export function SavingsPage() {
     e.preventDefault()
     if (!withdrawMember) return
     setSubmitting(true)
+    showLoading('กำลังส่งคำขอถอนเงินบางส่วน...')
     const { error } = await supabase.rpc('create_partial_withdrawal_request', {
       p_member_id: withdrawMember.id,
       p_amount: Number(withdrawAmount),
@@ -189,20 +192,21 @@ export function SavingsPage() {
     })
     setSubmitting(false)
     if (error) {
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
       return
     }
     setWithdrawMember(null)
-    setFeedback({ type: 'success', text: 'ส่งคำขอถอนเงินบางส่วนรอประธาน/DevManager อนุมัติแล้ว' })
+    showSuccess('ส่งคำขอถอนเงินบางส่วนรอประธาน/DevManager อนุมัติแล้ว')
     loadData()
   }
 
   const handlePayoutWithdrawal = async (id: string) => {
     setSubmitting(true)
+    showLoading('กำลังบันทึกการจ่ายเงินถอนบางส่วน...')
     const { error } = await supabase.rpc('payout_partial_withdrawal', { p_request_id: id })
     setSubmitting(false)
-    if (error) setFeedback({ type: 'error', text: error.message })
-    else setFeedback({ type: 'success', text: 'บันทึกการจ่ายเงินถอนบางส่วน (รอบ ม.ค.) สำเร็จ' })
+    if (error) showError(error.message)
+    else showSuccess('บันทึกการจ่ายเงินถอนบางส่วน (รอบ ม.ค.) สำเร็จ')
     loadData()
   }
 
@@ -226,10 +230,6 @@ export function SavingsPage() {
         <Alert variant="warning">
           ฌาปนกิจรอบนี้: <strong>{activeBusinessDay.cremation_deaths} ศพ ({formatBahtUnit(cremationFee)}/คน)</strong>
         </Alert>
-      )}
-
-      {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
       )}
 
       <Card className="p-4 sm:p-5">
@@ -500,7 +500,7 @@ export function SavingsPage() {
             ? `รายการสัจจะวันที่ ${formatThaiDate(voidTarget.tx_date)} จำนวน ${formatBahtUnit(voidTarget.amount)}`
             : ''
         }
-        onSuccess={() => setFeedback({ type: 'success', text: 'ส่งคำขอยกเลิกไปยัง DevManager เรียบร้อยแล้ว' })}
+        onSuccess={() => showSuccess('ส่งคำขอยกเลิกไปยัง DevManager เรียบร้อยแล้ว')}
       />
     </div>
   )

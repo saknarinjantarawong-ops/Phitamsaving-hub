@@ -1,22 +1,27 @@
 import React, { useState } from 'react'
 import { Landmark, Lock } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { Alert, Button, InputField } from '../components/ui'
 
 export function LoginPage() {
   const { signIn, schemaMissing } = useAuth()
+  const { showLoading, showError, close } = useFeedbackModal()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
     setSubmitting(true)
+    showLoading('กำลังเข้าสู่ระบบ...')
     const { error: loginErr } = await signIn(email, password)
     setSubmitting(false)
-    if (loginErr) setError(loginErr)
+    if (loginErr) {
+      showError(loginErr)
+    } else {
+      close()
+    }
   }
 
   return (
@@ -55,8 +60,6 @@ export function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-
-            {error && <Alert variant="error">{error}</Alert>}
 
             <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
               <Lock className="h-4 w-4" />

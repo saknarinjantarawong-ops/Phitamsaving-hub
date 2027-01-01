@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 import { Camera, KeyRound, Mail, Save } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { supabase } from '../lib/supabase'
 import { ROLE_LABELS } from '../types/database'
-import { Alert, Badge, Button, Card, InputField, PageHeader } from '../components/ui'
+import { Badge, Button, Card, InputField, PageHeader } from '../components/ui'
 
 export function ProfilePage() {
   const { user, profile, roles, refreshProfile, changeMyPassword } = useAuth()
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
   const [prefix, setPrefix] = useState(profile?.prefix ?? '')
   const [fullName, setFullName] = useState(profile?.full_name ?? '')
   const [nickname, setNickname] = useState(profile?.nickname ?? '')
@@ -17,33 +19,32 @@ export function ProfilePage() {
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [changingPw, setChangingPw] = useState(false)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !user) return
     setUploading(true)
-    setFeedback(null)
+    showLoading('กำลังอัปโหลดรูปประจำตัว...')
     const ext = file.name.split('.').pop() || 'jpg'
     const path = `${user.id}/avatar-${Date.now()}.${ext}`
     const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: true })
     if (upErr) {
-      setFeedback({ type: 'error', text: upErr.message })
       setUploading(false)
+      showError(upErr.message)
       return
     }
     const { data: pub } = supabase.storage.from('avatars').getPublicUrl(path)
     await supabase.from('profiles').update({ avatar_url: pub.publicUrl }).eq('id', user.id)
     await refreshProfile()
     setUploading(false)
-    setFeedback({ type: 'success', text: 'อัปโหลดรูปประจำตัวสำเร็จ' })
+    showSuccess('อัปโหลดรูปประจำตัวสำเร็จ')
   }
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!user) return
     setSaving(true)
-    setFeedback(null)
+    showLoading('กำลังบันทึกข้อมูลส่วนตัว...')
     const { error } = await supabase
       .from('profiles')
       .update({
@@ -55,50 +56,46 @@ export function ProfilePage() {
       })
       .eq('id', user.id)
     setSaving(false)
-    if (error) setFeedback({ type: 'error', text: error.message })
+    if (error) showError(error.message)
     else {
       await refreshProfile()
-      setFeedback({ type: 'success', text: 'บันทึกข้อมูลส่วนตัวสำเร็จ' })
+      showSuccess('บันทึกข้อมูลส่วนตัวสำเร็จ')
     }
   }
 
   const handleChangeEmail = async (e: React.FormEvent) => {
     e.preventDefault()
-    setFeedback(null)
+    showLoading('กำลังส่งคำขอเปลี่ยนอีเมล...')
     const { error } = await supabase.auth.updateUser({ email: newEmail.trim() })
-    if (error) setFeedback({ type: 'error', text: error.message })
-    else setFeedback({ type: 'success', text: 'ส่งลิงก์ยืนยันการเปลี่ยนอีเมลแล้ว กรุณาตรวจสอบกล่องจดหมาย' })
+    if (error) showError(error.message)
+    else showSuccess('ส่งลิงก์ยืนยันการเปลี่ยนอีเมลแล้ว กรุณาตรวจสอบกล่องจดหมาย')
   }
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault()
-    setFeedback(null)
     if (newPassword.length < 6) {
-      setFeedback({ type: 'error', text: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร' })
+      showError('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร')
       return
     }
     if (newPassword !== confirmPassword) {
-      setFeedback({ type: 'error', text: 'รหัสผ่านทั้งสองช่องไม่ตรงกัน' })
+      showError('รหัสผ่านทั้งสองช่องไม่ตรงกัน')
       return
     }
     setChangingPw(true)
+    showLoading('กำลังเปลี่ยนรหัสผ่าน...')
     const { error } = await changeMyPassword(newPassword)
     setChangingPw(false)
-    if (error) setFeedback({ type: 'error', text: error })
+    if (error) showError(error)
     else {
       setNewPassword('')
       setConfirmPassword('')
-      setFeedback({ type: 'success', text: 'เปลี่ยนรหัสผ่านสำเร็จ' })
+      showSuccess('เปลี่ยนรหัสผ่านสำเร็จ')
     }
   }
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader title="โปรไฟล์ผู้ใช้" />
-
-      {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
-      )}
 
       {/* Avatar & Roles */}
       <Card className="flex flex-col items-center gap-4 p-5 sm:flex-row">

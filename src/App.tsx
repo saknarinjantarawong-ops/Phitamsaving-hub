@@ -1,6 +1,7 @@
 import React from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
+import { FeedbackModalProvider } from './contexts/FeedbackModalContext'
 import { AppShell } from './components/AppShell'
 import { Spinner } from './components/ui'
 import { LoginPage } from './pages/LoginPage'
@@ -128,9 +129,11 @@ function AppRoutes() {
 export default function App() {
   return (
     <HashRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
+      <FeedbackModalProvider>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </FeedbackModalProvider>
     </HashRouter>
   )
 }

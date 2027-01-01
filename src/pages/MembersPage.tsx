@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Edit3, Plus, Search, UserMinus, Users } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { fetchAllMembers, supabase } from '../lib/supabase'
 import { formatBaht, formatBahtUnit } from '../lib/format'
 import type { Member, Profile } from '../types/database'
@@ -20,12 +21,12 @@ const PAGE_SIZE = 100
 
 export function MembersPage() {
   const { isMemberManager, memberImportPending } = useAuth()
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
   const [loading, setLoading] = useState(true)
   const [members, setMembers] = useState<Member[]>([])
   const [officers, setOfficers] = useState<Profile[]>([])
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [editMember, setEditMember] = useState<Partial<Member> | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [resignMember, setResignMember] = useState<Member | null>(null)
@@ -76,15 +77,15 @@ export function MembersPage() {
     e.preventDefault()
     if (!editMember) return
     setSubmitting(true)
-    setFeedback(null)
 
     if (isCreating) {
       const cleanNo = String(editMember.member_no ?? '').trim()
       if (!cleanNo) {
-        setFeedback({ type: 'error', text: 'กรุณาระบุเลขสมาชิก เช่น 1496 หรือ ส29' })
+        showError('กรุณาระบุเลขสมาชิก เช่น 1496 หรือ ส29')
         setSubmitting(false)
         return
       }
+      showLoading('กำลังเพิ่มสมาชิกใหม่...')
       const { error } = await supabase.from('members').insert({
         member_no: cleanNo,
         prefix: editMember.prefix ?? '',
@@ -96,12 +97,13 @@ export function MembersPage() {
         savings_officer_id: editMember.savings_officer_id || null,
         cremation_status: editMember.cremation_status ?? 'active',
       })
-      if (error) setFeedback({ type: 'error', text: error.message })
+      if (error) showError(error.message)
       else {
-        setFeedback({ type: 'success', text: 'เพิ่มสมาชิกใหม่สำเร็จ' })
+        showSuccess('เพิ่มสมาชิกใหม่สำเร็จ')
         setEditMember(null)
       }
     } else if (editMember.id) {
+      showLoading('กำลังอัปเดตข้อมูลสมาชิก...')
       const { error } = await supabase
         .from('members')
         .update({
@@ -113,9 +115,9 @@ export function MembersPage() {
           updated_at: new Date().toISOString(),
         })
         .eq('id', editMember.id)
-      if (error) setFeedback({ type: 'error', text: error.message })
+      if (error) showError(error.message)
       else {
-        setFeedback({ type: 'success', text: 'อัปเดตข้อมูลสมาชิกสำเร็จ' })
+        showSuccess('อัปเดตข้อมูลสมาชิกสำเร็จ')
         setEditMember(null)
       }
     }
@@ -150,19 +152,19 @@ export function MembersPage() {
   const handleConfirmResign = async () => {
     if (!resignMember) return
     setSubmitting(true)
+    showLoading('กำลังบันทึกการกลบหนี้และลาออก...')
     const { data, error } = await supabase.rpc('settle_and_resign_member', {
       p_member_id: resignMember.id,
       p_note: 'กลบหนี้และลาออกจากการเป็นสมาชิก',
     })
     setSubmitting(false)
     if (error) {
-      setFeedback({ type: 'error', text: error.message })
+      showError(error.message)
     } else {
       const result = data as { refund_amount?: number }
-      setFeedback({
-        type: 'success',
-        text: `กลบหนี้และบันทึกการลาออกสำเร็จ • เงินคืนสมาชิก ${formatBahtUnit(result?.refund_amount ?? 0)}`,
-      })
+      showSuccess(
+        `กลบหนี้และบันทึกการลาออกสำเร็จ • เงินคืนสมาชิก ${formatBahtUnit(result?.refund_amount ?? 0)}`
+      )
       setResignMember(null)
     }
     loadData()
@@ -200,10 +202,6 @@ export function MembersPage() {
           )
         }
       />
-
-      {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
-      )}
 
       <Card className="p-4 sm:p-5">
         <div className="mb-4 flex items-center gap-3">

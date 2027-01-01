@@ -1,37 +1,40 @@
 import React, { useState } from 'react'
 import { Eye, EyeOff, KeyRound, LogOut } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import { ROLE_LABELS } from '../types/database'
-import { Alert, Badge, Button } from '../components/ui'
+import { Badge, Button } from '../components/ui'
 
 export function ForcePasswordChangePage() {
   const { user, profile, roles, changeMyPassword, signOut } = useAuth()
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
 
     if (newPassword.length < 6) {
-      setError('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 6 ตัวอักษร')
+      showError('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 6 ตัวอักษร')
       return
     }
 
     if (newPassword !== confirmPassword) {
-      setError('รหัสผ่านใหม่และการยืนยันรหัสผ่านไม่ตรงกัน')
+      showError('รหัสผ่านใหม่และการยืนยันรหัสผ่านไม่ตรงกัน')
       return
     }
 
     setSubmitting(true)
+    showLoading('กำลังบันทึกรหัสผ่านใหม่...')
     const { error: changeErr } = await changeMyPassword(newPassword)
     setSubmitting(false)
 
     if (changeErr) {
-      setError(changeErr)
+      showError(changeErr)
+    } else {
+      showSuccess('บันทึกรหัสผ่านใหม่เรียบร้อยแล้ว')
     }
   }
 
@@ -115,8 +118,6 @@ export function ForcePasswordChangePage() {
                 className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1E3A8A] focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/20"
               />
             </div>
-
-            {error && <Alert variant="error">{error}</Alert>}
 
             <Button
               type="submit"

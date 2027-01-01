@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { voidTableLabel } from '../lib/format'
-import { Alert, Button, Modal, TextareaField } from './ui'
+import { useFeedbackModal } from '../contexts/FeedbackModalContext'
+import { Button, Modal, TextareaField } from './ui'
 
 export function VoidRequestModal({
   open,
@@ -18,22 +19,22 @@ export function VoidRequestModal({
   targetLabel: string
   onSuccess?: () => void
 }) {
+  const { showLoading, showSuccess, showError } = useFeedbackModal()
   const [reason, setReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
     if (reason.trim().length < 3) {
-      setError('กรุณาระบุเหตุผลอย่างน้อย 3 ตัวอักษร')
+      showError('กรุณาระบุเหตุผลอย่างน้อย 3 ตัวอักษร')
       return
     }
     setSubmitting(true)
+    showLoading('กำลังส่งคำขอยกเลิกรายการ...')
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      setError('ไม่พบข้อมูลผู้ใช้')
       setSubmitting(false)
+      showError('ไม่พบข้อมูลผู้ใช้')
       return
     }
     const { error: insertErr } = await supabase.from('void_requests').insert({
@@ -44,11 +45,15 @@ export function VoidRequestModal({
     })
     setSubmitting(false)
     if (insertErr) {
-      setError(insertErr.message)
+      showError(insertErr.message)
       return
     }
     setReason('')
-    onSuccess?.()
+    if (onSuccess) {
+      onSuccess()
+    } else {
+      showSuccess('ส่งคำขอยกเลิกเรียบร้อยแล้ว')
+    }
     onClose()
   }
 
@@ -66,8 +71,6 @@ export function VoidRequestModal({
           onChange={(e) => setReason(e.target.value)}
           required
         />
-
-        {error && <Alert variant="error">{error}</Alert>}
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" onClick={onClose}>

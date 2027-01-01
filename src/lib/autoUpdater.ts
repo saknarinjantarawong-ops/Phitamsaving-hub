@@ -116,11 +116,12 @@ export async function checkAutoUpdaterStatus(): Promise<AutoUpdaterStatus> {
 
 export async function runMigrationsOneClick(
   migrationsToRun: ManifestMigration[],
-  onProgress?: (msg: string) => void
+  onProgress?: (msg: string, percent?: number) => void
 ): Promise<{ appliedCount: number; error: string | null }> {
   let count = 0
+  const total = migrationsToRun.length || 1
   for (const mig of migrationsToRun) {
-    onProgress?.(`กำลังอัปเดต: ${mig.title}...`)
+    onProgress?.(`กำลังอัปเดต: ${mig.title}...`, Math.round((count / total) * 100))
     const res = await fetch(`${import.meta.env.BASE_URL}${mig.file}?v=${Date.now()}`)
     if (!res.ok) {
       return { appliedCount: count, error: `โหลดไฟล์ ${mig.file} ไม่สำเร็จ (HTTP ${res.status})` }
@@ -135,14 +136,15 @@ export async function runMigrationsOneClick(
       return { appliedCount: count, error: `[${mig.id}] ${error.message}` }
     }
     count += 1
+    onProgress?.(`อัปเดตแล้ว ${count} / ${total} รายการ`, Math.round((count / total) * 100))
   }
   return { appliedCount: count, error: null }
 }
 
 export async function syncDefault910MembersOneClick(
-  onProgress?: (msg: string) => void
+  onProgress?: (msg: string, percent?: number) => void
 ): Promise<{ total: number; error: string | null }> {
-  onProgress?.('กำลังโหลดรายชื่อสมาชิกตั้งต้น 910 คน...')
+  onProgress?.('กำลังโหลดรายชื่อสมาชิกตั้งต้น 910 คน...', 5)
   const res = await fetch(`${import.meta.env.BASE_URL}members_910.json?v=${Date.now()}`)
   if (!res.ok) {
     return { total: 0, error: `โหลดไฟล์ members_910.json ไม่สำเร็จ (HTTP ${res.status})` }
@@ -158,7 +160,9 @@ export async function syncDefault910MembersOneClick(
   const chunkSize = 300
   for (let i = 0; i < rows.length; i += chunkSize) {
     const chunk = rows.slice(i, i + chunkSize)
-    onProgress?.(`กำลังบันทึกข้อมูลสมาชิก ${Math.min(i + chunk.length, rows.length)} / ${rows.length} คน...`)
+    const done = Math.min(i + chunk.length, rows.length)
+    const pct = Math.round((done / Math.max(rows.length, 1)) * 100)
+    onProgress?.(`กำลังบันทึกข้อมูลสมาชิก ${done} / ${rows.length} คน...`, pct)
     const { error } = await supabase.from('members').upsert(chunk, { onConflict: 'member_no' })
     if (error) {
       return { total: i, error: error.message }
