@@ -1,0 +1,41 @@
+# Phitamsaving Hub — Project Rules
+
+## 1. Source of Truth
+- อ้างอิงสถาปัตยกรรม ตารางฐานข้อมูล RPC และ Shared Utilities จาก `docs/PROJECT_CONTEXT.md` ก่อนออกแบบหรือแก้โค้ดทุกครั้ง
+- อ้างอิงสี ฟอนต์ และสเปกคอมโพเนนต์จาก `design-system/phitamsaving-hub/MASTER.md` และ `src/index.css`
+- ห้ามใส่ค่าลับ (`.env`, API Key, Token, รหัสผ่าน) หรือข้อมูลจริงของสมาชิกในโค้ด/เอกสาร
+
+## 2. UI Copy & Minimalist Rule (Strict)
+- ห้ามใส่คำอธิบายใต้หัวข้อ (subtitle), คำเกริ่นนำในการ์ด, helper text ใต้ input, ประโยคสอนใช้งาน หรือป้ายอธิบายฟีเจอร์ลงใน JSX/HTML เว้นแต่สั่งระบุชัดเจน
+- ใช้ข้อความสั้นระดับป้ายกำกับ 1–3 คำ (ชื่อฟิลด์, ชื่อปุ่ม, ตัวเลขสถานะ, ป้ายคีย์ลัด) และ placeholder สั้นๆ เท่านั้น
+- หากต้องแสดงคำแนะนำ ให้ใช้เฉพาะ `tooltip` หรือ `aria-label` และย้ายคำเตือนฟอร์มไปแสดงเฉพาะตอน validation error
+- เขียนคำอธิบายการเปลี่ยนแปลงไว้ในคำตอบแชทเท่านั้น ห้ามใส่ลงใน JSX
+- ใช้ฟอนต์ `IBM Plex Sans Thai` / `IBM Plex Sans` และใส่คลาส `.tabular-nums` กับตัวเลขเงิน/จำนวนทุกจุด; รองรับ `@media print` (`.no-print`)
+
+## 3. Global Feedback & Progress Rule
+- ห้ามใช้ inline top banner หรือ toast มุมจอสำหรับ action สำคัญ (บันทึก, ยกเลิก/Void, นำเข้า, ซิงก์, เปิด/ปิดรอบ)
+- ทุก async mutation/action ต้องล็อกปุ่มกันกดเบิ้ลและเรียกใช้ `useFeedbackModal()` (`src/contexts/FeedbackModalContext.tsx`) เท่านั้น:
+  - Single API/RPC call: ใช้ `showLoading(message)` แบบ indeterminate (ห้ามสุ่มตัวเลข % ปลอม)
+  - Countable loop/upload/import: ใช้ `showLoading` ร่วมกับ `updateProgress(progress, message, detail)` ด้วย % จริง
+  - สำเร็จ: ใช้ `showSuccess(...)` (สำหรับหน้า POS ที่ต้องพิมพ์ใบเสร็จ/ดูเงินทอน ให้ตั้งไม่ auto-close จนกว่าจะกดปุ่มหรือ Enter)
+  - ล้มเหลว: ใช้ `showError(...)` พร้อมสาเหตุที่เข้าใจง่าย (ห้ามปิดอัตโนมัติ)
+
+## 4. Shared Architecture & Reuse
+- ใช้สิทธิ์และบริบทจาก `useAuth()` (`activeBusinessDay`, `myContractIndexByMemberNo`, role flags) แทนการ query ซ้ำ
+- ใช้ UI primitives จาก `src/components/ui.tsx` และ helper จาก `src/lib/format.ts` (`formatBaht`, `formatThaiDate`, `formatPeriodLabel`, `formatContractNo`, `calcMonthlyInterestCeil`, `compareMemberNo`, `downloadCsv`)
+- ดึงรายชื่อสมาชิกทั้งหมดผ่าน `fetchAllMembers()` (`src/lib/supabase.ts`) เสมอเพื่อรองรับ pagination เกิน 1,000 แถว และเรียงรหัสแบบ natural sort (`1..1495` ก่อน `ส1..ส28`)
+- Routing ใช้ `HashRouter` เสมอเพื่อให้รองรับ GitHub Pages
+
+## 5. Financial & Database Integrity (Non-Negotiable)
+- **No Hard Delete:** ห้ามลบแถวใน `loan_payments`, `savings_transactions`, `contracts`, `cremation_payments` และ `audit_logs` ทุกการยกเลิกต้องส่งผ่าน `VoidRequestModal` → `void_requests` → `approve_void_request`
+- **Server-Side Enforcement:** กฎการเงินสำคัญ (FIFO ดอกเบี้ย, ปัดเศษดอกเบี้ย `CEIL`, สิทธิ์เจ้าของสัญญา/สมาชิก, เงื่อนไขเดือน ม.ค./ธ.ค., ภาระค้ำประกัน) ต้องตรวจสอบทั้ง Frontend และใน PostgreSQL RPC (`security definer`) เสมอ
+- **1-Click Auto Update Sync:** ทุกครั้งที่เพิ่มไฟล์ SQL migration ใหม่ใน `supabase/migrations/000X_*.sql` ต้องทำครบ 3 จุดพร้อมกันเสมอ:
+  1. สร้างไฟล์ใน `supabase/migrations/`
+  2. คัดลอกไฟล์เดียวกันไปไว้ใน `public/`
+  3. เพิ่มรายการลงใน `public/migrations_manifest.json`
+
+## 6. Code Quality & Scope Discipline
+- ห้ามแก้ business logic, Supabase query, RPC หรือ state ของหน้าอื่นนอกขอบเขตที่สั่ง
+- โค้ด TypeScript ต้องปฏิบัติตาม `tsconfig.app.json` อย่างเคร่งครัด (`noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `noFallthroughCasesInSwitch`)
+- หลังแก้ไขโค้ดทุกครั้ง ต้องรัน `npm run lint` และ `npm run build` (`tsc -b && vite build`) ให้ผ่านโดยไม่มี error
+- เมื่อจบงานที่มีการเพิ่มตาราง, RPC, Route หรือ Shared Component ให้เสนออัปเดต `docs/PROJECT_CONTEXT.md` เฉพาะส่วนที่เปลี่ยนแปลง
