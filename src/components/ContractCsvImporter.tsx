@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import Papa from 'papaparse'
 import {
-  CheckCircle2,
   Download,
   FileSpreadsheet,
   Minus,
@@ -295,16 +294,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
       {/* Quick Action Bar: Preset 171 contracts OR upload CSV */}
       <Card className="border-[#1E3A8A]/20 p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h3 className="text-base font-bold text-[#0F172A]">
-              นำเข้าสัญญาเงินกู้ปัจจุบัน (รูปแบบไฟล์ สัญญา2570.csv)
-            </h3>
-            <p className="mt-1 text-xs text-[#475569]">
-              รองรับ 11 คอลัมน์เดิม (ผู้กู้, วงเงิน, คงเหลือ, ผู้ค้ำ 1–2, ประเภทเงินกู้, ผู้รับผิดชอบ) •
-              แปลงเลขสัญญาเดือนหลักเดียวเป็น 2 หลักให้อัตโนมัติ (เช่น <code>13-3/68</code> →{' '}
-              <code>13-03/68</code>)
-            </p>
-          </div>
+          <h3 className="text-base font-bold text-[#0F172A]">นำเข้าสัญญาเงินกู้</h3>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="gold"
@@ -312,9 +302,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
               disabled={loadingPreset || submitting}
             >
               <FileSpreadsheet className="h-4 w-4" />
-              {loadingPreset
-                ? 'กำลังโหลด...'
-                : 'โหลดชุด 171 สัญญา (ศักดิ์นรินทร์) ทันที'}
+              {loadingPreset ? 'กำลังโหลด...' : 'โหลดชุด 171 สัญญา'}
             </Button>
             <Button variant="outline" size="sm" onClick={handleDownloadTemplate}>
               <Download className="h-4 w-4" />
@@ -325,7 +313,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
 
         <div className="mt-4 border-t border-[#E2E8F0] pt-4">
           <label className="mb-1.5 block text-xs font-semibold text-[#334155]">
-            หรืออัปโหลดไฟล์ .CSV ของเจ้าหน้าที่คนอื่น (สามัญ / ฉุกเฉิน / ไม้ยางพารา-ทุเรียน):
+            อัปโหลดไฟล์ CSV
           </label>
           <input
             type="file"
@@ -333,10 +321,6 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
             onChange={handleCsvUpload}
             className="block w-full rounded-lg border border-dashed border-[#94A3B8] bg-slate-50 p-3 text-sm"
           />
-          <p className="mt-1.5 text-[11px] text-[#64748B]">
-            * สามารถใช้ไฟล์ 11 คอลัมน์เดิมได้เลย (และถ้าต้องการใส่เดือนค้างดอกเบี้ยมาในไฟล์ สามารถเพิ่มคอลัมน์ที่ 12 ชื่อ{' '}
-            <code>ค้างดอกเบี้ย</code> หรือกดบวก/ลบในตารางด้านล่างก่อนกดนำเข้า หรือไปตั้งทีหลังที่หน้าสัญญาเงินกู้ก็ได้ครับ)
-          </p>
         </div>
       </Card>
 
@@ -355,7 +339,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
           {/* Summary Stats */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 tabular-nums">
             <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-3">
-              <p className="text-xs text-[#475569]">จำนวนสัญญาทั้งหมด</p>
+              <p className="text-xs text-[#475569]">จำนวนสัญญา</p>
               <p className="mt-0.5 text-lg font-bold text-[#1E3A8A]">{rows.length} สัญญา</p>
             </div>
             <div className="rounded-xl border border-[#E2E8F0] bg-slate-50 p-3">
@@ -378,19 +362,19 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
           <div className="rounded-xl border border-[#CBD5E1] bg-slate-50 p-4 space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
               <UserCheck className="h-4 w-4 text-[#1E3A8A]" />
-              <span>ผูกชื่อ "ผู้รับผิดชอบสัญญา" ในไฟล์ เข้ากับบัญชีเจ้าหน้าที่ในระบบ</span>
+              <span>ผู้รับผิดชอบสัญญา</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {distinctOfficers.map(([offName, count]) => (
                 <SelectField
                   key={offName}
-                  label={`ในไฟล์ระบุ: "${offName}" (${count} สัญญา)`}
+                  label={`${offName} (${count} สัญญา)`}
                   value={officerMapping[offName] ?? ''}
                   onChange={(e) =>
                     setOfficerMapping((prev) => ({ ...prev, [offName]: e.target.value }))
                   }
                 >
-                  <option value="">— เลือกบัญชีเจ้าหน้าที่ผู้รับผิดชอบ —</option>
+                  <option value="">— เลือกเจ้าหน้าที่ —</option>
                   {profiles.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.prefix ? `${p.prefix} ` : ''}
@@ -408,7 +392,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
               <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#64748B]" />
               <input
                 type="text"
-                placeholder="ค้นหาเลขสมาชิก, ชื่อ หรือเลขสัญญา เพื่อระบุเดือนค้างดอกเบี้ย..."
+                placeholder="ค้นหา..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-xs"
@@ -421,7 +405,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
                 onChange={(e) => setOnlyOverdue(e.target.checked)}
                 className="h-4 w-4 rounded"
               />
-              แสดงเฉพาะที่ระบุค้างดอกเบี้ย ({overdueRowsCount})
+              เฉพาะค้างดอกเบี้ย ({overdueRowsCount})
             </label>
           </div>
 
@@ -430,13 +414,13 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
             <table className="w-full min-w-[780px] text-left text-xs tabular-nums">
               <thead className="sticky top-0 z-10 border-b border-[#E2E8F0] bg-slate-100 text-[#475569]">
                 <tr>
-                  <th className="px-2.5 py-2">เลขสัญญาใหม่</th>
+                  <th className="px-2.5 py-2">เลขสัญญา</th>
                   <th className="px-2.5 py-2">ผู้กู้</th>
                   <th className="px-2.5 py-2 text-right">วงเงินกู้</th>
                   <th className="px-2.5 py-2 text-right">คงเหลือ</th>
                   <th className="px-2.5 py-2">ผู้ค้ำประกัน</th>
                   <th className="px-2.5 py-2">ประเภท</th>
-                  <th className="px-2.5 py-2 text-center">เดือนค้างดอกเบี้ยยกมา</th>
+                  <th className="px-2.5 py-2 text-center">ค้างดอกเบี้ย</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] bg-white">
@@ -453,7 +437,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
                         {r.contract_no}
                         {changedNo && (
                           <span className="ml-1 text-[10px] font-normal text-[#64748B]">
-                            (เดิม {r.raw_contract_no})
+                            ({r.raw_contract_no})
                           </span>
                         )}
                       </td>
@@ -508,7 +492,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
                         </div>
                         {r.overdue_months > 0 && (
                           <p className="mt-0.5 text-center text-[10px] font-semibold text-red-700">
-                            รวมค้าง {formatBahtUnit(monthlyDue * r.overdue_months)}
+                            {formatBahtUnit(monthlyDue * r.overdue_months)}
                           </p>
                         )}
                       </td>
@@ -519,12 +503,7 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
             </table>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-[#475569]">
-              <CheckCircle2 className="mr-1 inline h-4 w-4 text-emerald-600" />
-              สามารถกดนำเข้าทั้งหมดได้เลยตอนนี้ และไปตั้ง/แก้ไขเดือนค้างดอกเบี้ยรายสัญญาเพิ่มเติมภายหลังได้ที่เมนู{' '}
-              <strong>สัญญาเงินกู้</strong> ตลอดเวลาครับ
-            </p>
+          <div className="flex justify-end border-t border-[#E2E8F0] pt-4">
             <Button
               variant="gold"
               onClick={handleConfirmImport}
@@ -534,13 +513,13 @@ export function ContractCsvImporter({ profiles, loanTypes, onImported }: Props) 
               {submitting ? (
                 <>
                   <RotateCw className="h-4 w-4 animate-spin" />
-                  กำลังนำเข้าข้อมูล...
+                  กำลังนำเข้า...
                 </>
               ) : (
                 <>
                   <Zap className="h-4 w-4" />
                   <Upload className="h-4 w-4" />
-                  ยืนยันนำเข้าสัญญาทั้ง {rows.length} รายการทันที
+                  ยืนยันนำเข้า ({rows.length} สัญญา)
                 </>
               )}
             </Button>

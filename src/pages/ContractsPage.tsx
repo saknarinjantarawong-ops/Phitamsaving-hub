@@ -114,10 +114,7 @@ export function ContractsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="สัญญาเงินกู้ (Contracts)"
-        subtitle="รูปแบบเลขที่สัญญา: เลขสมาชิก-ดด/ปป (เช่น 359-03/69) • เจ้าหน้าที่ผู้ดูแลสัญญารับผิดชอบจนกว่าหนี้จะเป็น 0"
-      />
+      <PageHeader title="สัญญาเงินกู้" />
 
       {feedback && (
         <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
@@ -130,7 +127,7 @@ export function ContractsPage() {
               <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#64748B]" />
               <input
                 type="text"
-                placeholder="ค้นหาเลขสัญญา (เช่น 359-03/69), เลขสมาชิก หรือชื่อ..."
+                placeholder="ค้นหาสัญญา..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm"
@@ -143,7 +140,7 @@ export function ContractsPage() {
             >
               <option value="active">กำลังผ่อนชำระ</option>
               <option value="paid_off">ปิดสัญญาแล้ว</option>
-              <option value="voided">ยกเลิกแล้ว (Voided)</option>
+              <option value="voided">ยกเลิกแล้ว</option>
               <option value="all">ทั้งหมด</option>
             </select>
           </div>
@@ -153,7 +150,7 @@ export function ContractsPage() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-sm text-[#64748B]">
             <FileText className="h-8 w-8 opacity-40" />
-            <p>ไม่พบสัญญาเงินกู้ตามเงื่อนไขที่ค้นหา</p>
+            <p>ไม่พบสัญญาเงินกู้</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -247,11 +244,7 @@ export function ContractsPage() {
       <Modal
         open={Boolean(overdueTarget)}
         onClose={() => setOverdueTarget(null)}
-        title={
-          overdueTarget
-            ? `ตั้งค่าดอกเบี้ยค้างชำระยกมา — สัญญา ${overdueTarget.contract_no}`
-            : ''
-        }
+        title={overdueTarget ? `ดอกเบี้ยค้างยกมา — ${overdueTarget.contract_no}` : ''}
       >
         {overdueTarget && (() => {
           const monthly = calcMonthlyInterestCeil(
@@ -270,14 +263,12 @@ export function ContractsPage() {
                 </p>
                 <p>
                   เงินต้นคงเหลือ: <strong>{formatBahtUnit(overdueTarget.remaining_principal)}</strong> •
-                  ดอกเบี้ยต่อเดือน (ปัดขึ้นบาทเต็ม): <strong>{formatBahtUnit(monthly)}</strong>
+                  ดอกเบี้ยต่อเดือน: <strong>{formatBahtUnit(monthly)}</strong>
                 </p>
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-semibold text-[#334155]">
-                  จำนวนเดือนที่ค้างชำระดอกเบี้ยยกมาก่อนเริ่มระบบ:
-                </p>
+                <p className="mb-2 text-xs font-semibold text-[#334155]">จำนวนเดือนค้างชำระ</p>
                 <div className="flex items-center justify-center gap-4 rounded-xl border border-[#CBD5E1] bg-white p-4">
                   <button
                     type="button"
@@ -290,7 +281,7 @@ export function ContractsPage() {
                   <div className="min-w-[120px] text-center tabular-nums">
                     <p className="text-2xl font-bold text-[#1E3A8A]">{overdueMonthsInput} เดือน</p>
                     <p className="text-xs font-semibold text-amber-800">
-                      รวม {formatBahtUnit(monthly * overdueMonthsInput)}
+                      {formatBahtUnit(monthly * overdueMonthsInput)}
                     </p>
                   </div>
                   <button
@@ -301,9 +292,6 @@ export function ContractsPage() {
                     <Plus className="h-5 w-5" />
                   </button>
                 </div>
-                <p className="mt-2 text-[11px] text-[#64748B]">
-                  * ระบบจะสร้างงวดดอกเบี้ยค้างย้อนหลังตามลำดับเดือนเก่าสุดก่อน (FIFO) เพื่อให้สมาชิกต้องเคลียร์ดอกเบี้ยค้างทั้งหมดก่อนตัดเงินต้นตามกฎของกลุ่มครับ
-                </p>
               </div>
 
               <div className="flex justify-end gap-2 pt-1">
@@ -311,7 +299,7 @@ export function ContractsPage() {
                   ยกเลิก
                 </Button>
                 <Button variant="primary" onClick={handleSaveOverdue} disabled={savingOverdue}>
-                  {savingOverdue ? 'กำลังบันทึก...' : 'บันทึกดอกเบี้ยค้างยกมา'}
+                  {savingOverdue ? 'กำลังบันทึก...' : 'บันทึก'}
                 </Button>
               </div>
             </div>

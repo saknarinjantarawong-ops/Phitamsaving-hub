@@ -53,21 +53,15 @@ export function VoidRequestModal({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="ขอยกเลิกรายการ (Void Request)">
+    <Modal open={open} onClose={onClose} title="ขอยกเลิกรายการ">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Alert variant="warning" title="ห้ามลบข้อมูลทางการเงินถาวร">
-          ระบบจะส่งคำขอยกเลิกไปยัง <strong>DevManager</strong> เพื่อตรวจสอบและอนุมัติ
-          เมื่อได้รับอนุมัติแล้วรายการจะแสดงสถานะ “ยกเลิกแล้ว (Voided)” และปรับยอดอัตโนมัติ
-        </Alert>
-
         <div className="rounded-lg border border-[#E2E8F0] bg-slate-50 p-3 text-sm">
           <p className="text-xs text-[#64748B]">{voidTableLabel(targetTable)}</p>
           <p className="mt-0.5 font-semibold text-[#0F172A]">{targetLabel}</p>
         </div>
 
         <TextareaField
-          label="เหตุผลการขอยกเลิก *"
-          placeholder="เช่น คีย์ยอดเงินผิด ต้องการยกเลิกและบันทึกใหม่"
+          label="เหตุผล *"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           required

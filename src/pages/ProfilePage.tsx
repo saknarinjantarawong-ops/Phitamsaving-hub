@@ -94,7 +94,7 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <PageHeader title="โปรไฟล์ผู้ใช้" subtitle="จัดการรูปประจำตัว ข้อมูลส่วนตัว อีเมล และรหัสผ่าน" />
+      <PageHeader title="โปรไฟล์ผู้ใช้" />
 
       {feedback && (
         <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
@@ -169,7 +169,7 @@ export function ProfilePage() {
           </h2>
           <form onSubmit={handleChangePassword} className="space-y-3">
             <InputField
-              label="รหัสผ่านใหม่ (ต้องไม่ซ้ำกับรหัสเดิม)"
+              label="รหัสผ่านใหม่"
               type="password"
               minLength={6}
               value={newPassword}
@@ -185,7 +185,7 @@ export function ProfilePage() {
               required
             />
             <Button type="submit" variant="secondary" className="w-full" disabled={changingPw}>
-              {changingPw ? 'กำลังบันทึกรหัสผ่าน...' : 'บันทึกรหัสผ่านใหม่'}
+              {changingPw ? 'กำลังบันทึก...' : 'บันทึกรหัสผ่านใหม่'}
             </Button>
           </form>
         </Card>

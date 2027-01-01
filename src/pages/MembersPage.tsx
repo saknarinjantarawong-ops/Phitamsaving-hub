@@ -191,7 +191,6 @@ export function MembersPage() {
     <div className="space-y-5">
       <PageHeader
         title="ทะเบียนสมาชิก"
-        subtitle="เจ้าหน้าที่ทุกคนสามารถดูและอัปเดตข้อมูลสมาชิกให้เป็นปัจจุบันได้"
         actions={
           isMemberManager && (
             <Button variant="primary" size="sm" onClick={openCreateModal}>
@@ -212,7 +211,7 @@ export function MembersPage() {
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
-              placeholder="ค้นหาเลขสมาชิก (เช่น 359, ส1), ชื่อ หรือเบอร์โทร..."
+              placeholder="ค้นหาสมาชิก..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value)
@@ -332,7 +331,7 @@ export function MembersPage() {
           <form onSubmit={handleSaveMember} className="space-y-3.5">
             {isCreating && (
               <InputField
-                label="เลขสมาชิก * (เช่น 1496 หรือ ส29)"
+                label="เลขสมาชิก *"
                 type="text"
                 value={editMember.member_no ?? ''}
                 onChange={(e) => setEditMember({ ...editMember, member_no: e.target.value })}
@@ -373,7 +372,7 @@ export function MembersPage() {
             {isCreating && (
               <>
                 <InputField
-                  label="ยอดฝากสัจจะประจำเดือนเริ่มต้น (พหุคูณ 10)"
+                  label="ยอดฝากประจำเดือน (บาท)"
                   type="number"
                   step="10"
                   min="0"
@@ -381,7 +380,7 @@ export function MembersPage() {
                   onChange={(e) => setEditMember({ ...editMember, monthly_savings_pledge: Number(e.target.value) })}
                 />
                 <SelectField
-                  label="เจ้าหน้าที่ฝ่ายสัจจะผู้ดูแล"
+                  label="เจ้าหน้าที่ผู้ดูแล"
                   value={editMember.savings_officer_id ?? ''}
                   onChange={(e) => setEditMember({ ...editMember, savings_officer_id: e.target.value || null })}
                 >

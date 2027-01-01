@@ -3,7 +3,7 @@ import { CheckCircle2, Search, ShieldCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { compareMemberNo, formatBahtUnit, loanTypeLabel } from '../lib/format'
 import type { GuarantorLiability } from '../types/database'
-import { Alert, Badge, Card, PageHeader, Spinner } from '../components/ui'
+import { Badge, Card, PageHeader, Spinner } from '../components/ui'
 
 export function GuarantorsPage() {
   const [loading, setLoading] = useState(true)
@@ -59,14 +59,7 @@ export function GuarantorsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="ตรวจสอบผู้ค้ำประกัน"
-        subtitle="นับภาระค้ำประกันเต็มยอดหนี้คงเหลือต่อผู้ค้ำทุกคน • หลุดภาระอัตโนมัติเมื่อสัจจะผู้กู้ ≥ หนี้รวมทุกสัญญา"
-      />
-
-      <Alert variant="info" title="เงื่อนไขการหลุดภาระค้ำประกัน">
-        ภาระค้ำประกันจะหลุดก็ต่อเมื่อ <strong>สมาชิกผู้กู้มีเงินฝากสัจจะเท่ากับหรือมากกว่ายอดเงินกู้คงเหลือรวมทุกสัญญา</strong> (หรือชำระหนี้ครบ 0 บาท)
-      </Alert>
+      <PageHeader title="ผู้ค้ำประกัน" />
 
       <Card className="p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -74,7 +67,7 @@ export function GuarantorsPage() {
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
-              placeholder="ค้นหาผู้ค้ำ, ผู้กู้ หรือเลขสัญญา..."
+              placeholder="ค้นหา..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm"
@@ -87,7 +80,7 @@ export function GuarantorsPage() {
               onChange={(e) => setShowReleased(e.target.checked)}
               className="h-4 w-4 rounded"
             />
-            แสดงรายการที่หลุดภาระแล้วด้วย
+            แสดงรายการหลุดภาระ
           </label>
         </div>
 

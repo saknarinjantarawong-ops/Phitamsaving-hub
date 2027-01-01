@@ -220,14 +220,11 @@ export function SavingsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="ฝ่ายสัจจะ & สวัสดิการฌาปนกิจ"
-        subtitle="10 บาท = 1 หุ้น • เพิ่ม/ลดยอดฝากเฉพาะเดือนมกราคม • แจ้งถอนธันวาคม รับเงินมกราคม"
-      />
+      <PageHeader title="ฝ่ายสัจจะ & ฌาปนกิจ" />
 
       {activeBusinessDay && activeBusinessDay.cremation_deaths > 0 && (
-        <Alert variant="warning" title={`ฌาปนกิจรอบนี้: ${activeBusinessDay.cremation_deaths} ศพ (${formatBahtUnit(cremationFee)}/คน)`}>
-          บังคับสมาชิกสวัสดิการที่ยังไม่พ้นสิทธิ์ทุกคนจ่ายตรงรอบ <strong>หากไม่จ่ายภายในรอบนี้ ระบบจะตัดออกจากสวัสดิการฌาปนกิจทันทีเมื่อปิดรอบ</strong>
+        <Alert variant="warning">
+          ฌาปนกิจรอบนี้: <strong>{activeBusinessDay.cremation_deaths} ศพ ({formatBahtUnit(cremationFee)}/คน)</strong>
         </Alert>
       )}
 
@@ -236,24 +233,16 @@ export function SavingsPage() {
       )}
 
       <Card className="p-4 sm:p-5">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-4">
           <div className="relative flex-1 max-w-md">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
-              placeholder="ค้นหาเลขสมาชิก หรือชื่อ..."
+              placeholder="ค้นหาสมาชิก..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm"
             />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant={isJan ? 'green' : 'neutral'}>
-              {isJan ? 'ม.ค.: ปรับยอดฝาก/จ่ายถอนได้' : 'ปรับยอดฝากได้เฉพาะ ม.ค.'}
-            </Badge>
-            <Badge variant={isDec ? 'gold' : 'neutral'}>
-              {isDec ? 'ธ.ค.: เปิดแจ้งถอนบางส่วน' : 'แจ้งถอนได้เฉพาะ ธ.ค.'}
-            </Badge>
           </div>
         </div>
 
@@ -332,18 +321,18 @@ export function SavingsPage() {
                   <p className="font-semibold text-[#0F172A]">
                     #{pw.member?.member_no} {pw.member?.full_name} — <span className="tabular-nums">{formatBahtUnit(pw.requested_amount)}</span>
                   </p>
-                  <p className="text-xs text-[#64748B]">ปี พ.ศ. {pw.request_year_be} • สร้างเมื่อ {formatThaiDate(pw.created_at)}</p>
+                  <p className="text-xs text-[#64748B]">ปี พ.ศ. {pw.request_year_be} • {formatThaiDate(pw.created_at)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={pw.status === 'paid_out' ? 'green' : pw.status === 'approved' ? 'blue' : pw.status === 'rejected' ? 'red' : 'gold'}>
                     {pw.status === 'pending' && 'รออนุมัติ'}
-                    {pw.status === 'approved' && 'อนุมัติแล้ว (รอจ่าย ม.ค.)'}
+                    {pw.status === 'approved' && 'อนุมัติแล้ว'}
                     {pw.status === 'paid_out' && 'จ่ายเงินแล้ว'}
                     {pw.status === 'rejected' && 'ปฏิเสธ'}
                   </Badge>
                   {pw.status === 'approved' && (isJan || isDevManager) && (
                     <Button size="sm" variant="primary" onClick={() => handlePayoutWithdrawal(pw.id)} disabled={submitting}>
-                      จ่ายเงิน (ม.ค.)
+                      จ่ายเงิน
                     </Button>
                   )}
                 </div>
@@ -404,7 +393,7 @@ export function SavingsPage() {
               #{depositMember.member_no} {depositMember.prefix}{depositMember.full_name}
             </p>
             <InputField
-              label="ยอดฝากสัจจะ (พหุคูณของ 10 บาท = 1 หุ้น)"
+              label="ยอดฝากสัจจะ (บาท)"
               type="number"
               step="10"
               min="10"
@@ -413,7 +402,7 @@ export function SavingsPage() {
               required
             />
             {depositAmount && Number(depositAmount) >= 10 && (
-              <p className="text-xs text-[#1E3A8A]">คิดเป็นจำนวน +{Math.floor(Number(depositAmount) / 10)} หุ้น</p>
+              <p className="text-xs text-[#1E3A8A]">+{Math.floor(Number(depositAmount) / 10)} หุ้น</p>
             )}
             {cremationFee > 0 && depositMember.cremation_status === 'active' && !paidCremationMemberIds.has(depositMember.id) && (
               <label className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
@@ -424,7 +413,7 @@ export function SavingsPage() {
                   className="mt-1 h-4 w-4"
                 />
                 <span>
-                  เก็บค่าสวัสดิการฌาปนกิจพร้อมกัน <strong>{formatBahtUnit(cremationFee)}</strong> ({activeBusinessDay?.cremation_deaths} ศพ)
+                  เก็บค่าฌาปนกิจ <strong>{formatBahtUnit(cremationFee)}</strong> ({activeBusinessDay?.cremation_deaths} ศพ)
                 </span>
               </label>
             )}
@@ -437,12 +426,11 @@ export function SavingsPage() {
       </Modal>
 
       {/* Update Pledge Modal */}
-      <Modal open={Boolean(pledgeMember)} onClose={() => setPledgeMember(null)} title="เพิ่ม/ลดยอดเงินฝากประจำเดือน (ม.ค.)">
+      <Modal open={Boolean(pledgeMember)} onClose={() => setPledgeMember(null)} title="แก้ยอดฝากประจำเดือน">
         {pledgeMember && (
           <form onSubmit={handleUpdatePledge} className="space-y-4">
-            <Alert variant="info">เปลี่ยนแปลงยอดฝากสัจจะประจำเดือนได้เฉพาะวันทำการเดือนมกราคมเท่านั้น</Alert>
             <InputField
-              label="ยอดฝากประจำเดือนใหม่ (บาท — พหุคูณของ 10)"
+              label="ยอดฝากประจำเดือน (บาท)"
               type="number"
               step="10"
               min="0"
@@ -451,14 +439,14 @@ export function SavingsPage() {
               required
             />
             <Button type="submit" variant="primary" className="w-full" disabled={submitting}>
-              บันทึกการเปลี่ยนแปลง
+              บันทึก
             </Button>
           </form>
         )}
       </Modal>
 
       {/* Partial Withdrawal Modal */}
-      <Modal open={Boolean(withdrawMember)} onClose={() => setWithdrawMember(null)} title="แจ้งถอนเงินสัจจะบางส่วน (ธ.ค. → ม.ค.)">
+      <Modal open={Boolean(withdrawMember)} onClose={() => setWithdrawMember(null)} title="แจ้งถอนเงินสัจจะบางส่วน">
         {withdrawMember && (
           <form onSubmit={handleCreateWithdrawal} className="space-y-4">
             <p className="text-sm font-bold text-[#0F172A]">
@@ -467,19 +455,19 @@ export function SavingsPage() {
             {withdrawCheck ? (
               <div className="space-y-1.5 rounded-xl border border-[#E2E8F0] bg-slate-50 p-3 text-xs tabular-nums">
                 <div className="flex justify-between"><span>เงินฝากสัจจะปัจจุบัน</span><strong>{formatBahtUnit(withdrawMember.savings_balance)}</strong></div>
-                <div className="flex justify-between"><span>ยอดหนี้คงเหลือของตัวเอง</span><strong>{formatBahtUnit(withdrawCheck.debt)}</strong></div>
-                <div className="flex justify-between"><span>ยอดภาระค้ำประกันให้ผู้อื่น</span><strong>{formatBahtUnit(withdrawCheck.guarantee)}</strong></div>
+                <div className="flex justify-between"><span>ยอดหนี้คงเหลือ</span><strong>{formatBahtUnit(withdrawCheck.debt)}</strong></div>
+                <div className="flex justify-between"><span>ภาระค้ำประกัน</span><strong>{formatBahtUnit(withdrawCheck.guarantee)}</strong></div>
                 <div className="flex justify-between border-t border-[#CBD5E1] pt-1.5 font-bold text-[#1E3A8A]">
                   <span>ถอนได้สูงสุด</span>
                   <span>{formatBahtUnit(Math.max(0, Math.floor((withdrawMember.savings_balance - withdrawCheck.debt - withdrawCheck.guarantee) / 10) * 10))}</span>
                 </div>
               </div>
             ) : (
-              <Spinner label="กำลังตรวจสอบหนี้และภาระค้ำประกัน..." />
+              <Spinner label="กำลังโหลด..." />
             )}
 
             <InputField
-              label="ยอดที่ต้องการแจ้งถอน (บาท — พหุคูณของ 10)"
+              label="ยอดที่ต้องการถอน (บาท)"
               type="number"
               step="10"
               min="10"
@@ -491,7 +479,7 @@ export function SavingsPage() {
               <Alert variant="error" title="ยอดถอนเกินเงื่อนไข">
                 <div className="flex items-center gap-1.5">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
-                  <span>สัจจะที่เหลือต้องมากกว่าหรือเท่ากับ (หนี้คงเหลือ + ภาระค้ำประกัน)</span>
+                  <span>สัจจะคงเหลือต้องไม่น้อยกว่าหนี้รวมภาระค้ำประกัน</span>
                 </div>
               </Alert>
             )}

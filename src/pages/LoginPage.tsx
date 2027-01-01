@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Landmark, Lock, ShieldCheck, AlertTriangle } from 'lucide-react'
+import { Landmark, Lock } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { Alert, Button, InputField } from '../components/ui'
 
@@ -29,26 +29,19 @@ export function LoginPage() {
           </div>
           <h1 className="text-xl font-bold tracking-tight">Phitamsaving Hub</h1>
           <p className="mt-1 text-sm font-medium text-amber-300">กลุ่มออมทรัพย์เพื่อการผลิต บ้านพิตำ</p>
-          <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] text-slate-200">
-            <ShieldCheck className="h-3.5 w-3.5 text-amber-300" />
-            ระบบเฉพาะเจ้าหน้าที่และผู้บริหาร (ปิดสมัครสมาชิกเอง)
-          </div>
         </div>
 
         <div className="p-6">
           {schemaMissing && (
-            <Alert variant="warning" title="ยังไม่ได้รันโครงสร้างฐานข้อมูล SQL" className="mb-4">
-              <div className="space-y-1 text-xs">
-                <p>กรุณานำไฟล์ <code>supabase/migrations/0001_init_schema.sql</code> ไปรันใน Supabase SQL Editor 1 ครั้งก่อนเข้าใช้งาน</p>
-              </div>
+            <Alert variant="error" className="mb-4">
+              ยังไม่ได้ตั้งค่าฐานข้อมูล
             </Alert>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <InputField
-              label="อีเมลเจ้าหน้าที่ / ผู้บริหาร"
+              label="อีเมล"
               type="email"
-              placeholder="name@phitamsaving.org"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -57,7 +50,6 @@ export function LoginPage() {
             <InputField
               label="รหัสผ่าน"
               type="password"
-              placeholder="กรอกรหัสผ่านของคุณ"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -71,19 +63,8 @@ export function LoginPage() {
               {submitting ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
             </Button>
           </form>
-
-          <div className="mt-5 flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-[#475569]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#A16207]" />
-            <p>
-              ไม่มีหน้าสมัครบัญชีเองเพื่อความปลอดภัย หากยังไม่มีบัญชีหรือต้องการรีเซ็ตสิทธิ์
-              กรุณาติดต่อ <strong>DevManager</strong> ของกลุ่มเท่านั้น
-            </p>
-          </div>
         </div>
       </div>
-      <p className="mt-5 text-center text-xs text-slate-400">
-        ป้องกันด้วย Supabase Auth + Row Level Security (RLS) + Audit Log
-      </p>
     </div>
   )
 }

@@ -16,7 +16,11 @@ import {
   syncDefault910MembersOneClick,
   type AutoUpdaterStatus,
 } from '../lib/autoUpdater'
-import { Alert, Badge, Button, Card } from './ui'
+import {
+  Alert,
+  Button,
+  Card,
+} from './ui'
 
 const SUPABASE_SQL_EDITOR_URL =
   'https://supabase.com/dashboard/project/cyzvtjbcmiamjhhczofr/sql/new'
@@ -101,7 +105,7 @@ export function DevAutoUpdaterPanel({
     } else {
       setResultMsg({
         type: 'success',
-        text: `อัปเดตฐานข้อมูลอัตโนมัติสำเร็จ ${appliedCount} รายการ! พร้อมใช้งานทันที`,
+        text: `อัปเดตฐานข้อมูลสำเร็จ ${appliedCount} รายการ`,
       })
       await Promise.all([loadStatus(), refreshUserData()])
       onAfterRun?.()
@@ -120,7 +124,7 @@ export function DevAutoUpdaterPanel({
     } else {
       setResultMsg({
         type: 'success',
-        text: `ซิงค์ทะเบียนสมาชิกตั้งต้นครบ ${total} คน (เลข 1–1495 และ ส1–ส28) อัตโนมัติเรียบร้อยแล้ว!`,
+        text: `ซิงค์สมาชิกสำเร็จ ${total} คน`,
       })
       await refreshUserData()
       onAfterRun?.()
@@ -144,47 +148,21 @@ export function DevAutoUpdaterPanel({
         </Alert>
       )}
 
-      {/* Card 1: 1-Click Database Auto-Updater */}
       <Card className="overflow-hidden border-[#1E3A8A]/25 p-0">
         <div className="bg-gradient-to-r from-[#0F172A] to-[#1E3A8A] px-5 py-4 text-white">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-400/20 text-amber-300">
-                <Zap className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold">
-                  ระบบอัปเดตฐานข้อมูลอัตโนมัติ (1-Click Auto Update)
-                </h2>
-                <p className="text-xs text-slate-300">
-                  กดปุ่มเดียวในหน้านี้เพื่อรันอัปเดตระบบโดยไม่ต้องเปิด Supabase SQL Editor
-                </p>
-              </div>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-400/20 text-amber-300">
+              <Zap className="h-5 w-5" />
             </div>
-            {!loading &&
-              (status?.engineInstalled ? (
-                <Badge variant="green">พร้อมทำงานอัตโนมัติ 1 คลิก</Badge>
-              ) : (
-                <Badge variant="gold">รอเปิดใช้งานครั้งแรก (ครั้งเดียว)</Badge>
-              ))}
+            <h2 className="text-base font-bold">อัปเดตฐานข้อมูล</h2>
           </div>
         </div>
 
         <div className="space-y-4 p-5">
           {loading ? (
-            <p className="text-sm text-[#64748B]">กำลังตรวจสอบสถานะระบบอัปเดตอัตโนมัติ...</p>
+            <p className="text-sm text-[#64748B]">กำลังโหลด...</p>
           ) : !status?.engineInstalled ? (
-            <div className="space-y-3.5 rounded-xl border-2 border-amber-300 bg-amber-50/70 p-4">
-              <p className="text-sm leading-relaxed text-[#0F172A]">
-                <strong>เปิดใช้งานครั้งแรกแค่ครั้งเดียว:</strong> เนื่องจากในฐานข้อมูลยังไม่มีตัวรับคำสั่งอัตโนมัติ
-                กรุณากดวางชุดคำสั่งเปิดระบบใน SQL Editor <strong>ครั้งสุดท้ายนี้ครั้งเดียว</strong>{' '}
-                (ชุดนี้จะปรับเลขสัญญาแบบใหม่ <strong>359-03/69</strong> ให้เสร็จพร้อมกันเลย)
-                <br />
-                <span className="text-xs text-[#475569]">
-                  หลังจากเปิดใช้งานแล้ว ครั้งต่อไปที่มีอัปเดตระบบใหม่ แค่กดปุ่มในหน้านี้ปุ่มเดียวจบครับ!
-                </span>
-              </p>
-
+            <div className="rounded-xl border-2 border-amber-300 bg-amber-50/70 p-4">
               <div className="grid gap-2.5 sm:grid-cols-3">
                 <Button
                   variant={copiedBootstrap ? 'secondary' : 'gold'}
@@ -195,12 +173,12 @@ export function DevAutoUpdaterPanel({
                   {copiedBootstrap ? (
                     <>
                       <CheckCircle2 className="h-4 w-4 text-emerald-700" />
-                      คัดลอกแล้ว!
+                      คัดลอกแล้ว
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" />
-                      1. คัดลอก SQL เปิดปุ่มอัตโนมัติ
+                      1. คัดลอก SQL
                     </>
                   )}
                 </Button>
@@ -212,7 +190,7 @@ export function DevAutoUpdaterPanel({
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1E3A8A]"
                 >
                   <ExternalLink className="h-4 w-4 text-amber-300" />
-                  2. เปิด SQL Editor (วาง + Run)
+                  2. เปิด SQL Editor
                 </a>
 
                 <Button
@@ -223,25 +201,20 @@ export function DevAutoUpdaterPanel({
                   className="w-full justify-center py-3"
                 >
                   <RotateCw className="h-4 w-4" />
-                  3. รันแล้ว กดเปิดใช้งาน
+                  3. รีเฟรชสถานะ
                 </Button>
               </div>
             </div>
           ) : (
             <div className="space-y-4">
               <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-                  <div>
-                    <p className="text-sm font-bold text-emerald-950">
-                      {status.pending.length > 0
-                        ? `พบรายการอัปเดตระบบใหม่ ${status.pending.length} รายการ`
-                        : 'ฐานข้อมูลของคุณเป็นเวอร์ชันล่าสุดครบทุกรายการแล้ว'}
-                    </p>
-                    <p className="text-xs text-emerald-800">
-                      ตรวจสิทธิ์เฉพาะ DevManager และบันทึกประวัติลง Audit Log ทุกครั้งอัตโนมัติ
-                    </p>
-                  </div>
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-700" />
+                  <p className="text-sm font-bold text-emerald-950">
+                    {status.pending.length > 0
+                      ? `รายการรออัปเดต (${status.pending.length})`
+                      : 'อัปเดตครบทุกรายการแล้ว'}
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -252,9 +225,7 @@ export function DevAutoUpdaterPanel({
                       disabled={running}
                     >
                       <Zap className="h-4 w-4" />
-                      {running
-                        ? 'กำลังอัปเดต...'
-                        : `อัปเดตอัตโนมัติทันที (${status.pending.length})`}
+                      {running ? 'กำลังอัปเดต...' : `อัปเดต (${status.pending.length})`}
                     </Button>
                   ) : (
                     <Button
@@ -263,7 +234,7 @@ export function DevAutoUpdaterPanel({
                       disabled={running}
                     >
                       <Zap className="h-4 w-4" />
-                      {running ? 'กำลังซิงค์...' : 'กดซิงค์อัปเดตล่าสุดอัตโนมัติ (1 คลิก)'}
+                      {running ? 'กำลังซิงค์...' : 'ซิงค์อัปเดต'}
                     </Button>
                   )}
                 </div>
@@ -271,8 +242,8 @@ export function DevAutoUpdaterPanel({
 
               {status.applied.length > 0 && (
                 <div>
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#475569]">
-                    ประวัติชุดอัปเดตที่ติดตั้งแล้ว ({status.applied.length} รายการ)
+                  <p className="mb-2 text-xs font-bold text-[#475569]">
+                    รายการที่ติดตั้งแล้ว ({status.applied.length})
                   </p>
                   <div className="divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0]">
                     {status.applied.map((item) => (
@@ -297,22 +268,13 @@ export function DevAutoUpdaterPanel({
         </div>
       </Card>
 
-      {/* Card 2: 1-Click Direct Data Actions (Works right now without SQL Editor!) */}
       <Card className="p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#1E3A8A]">
               <Users className="h-5 w-5" />
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-[#0F172A]">
-                ซิงค์ทะเบียนสมาชิกตั้งต้น 910 คนอัตโนมัติ (กดปุ่มเดียวทำงานทันที)
-              </h3>
-              <p className="mt-0.5 text-xs text-[#475569]">
-                บันทึก/อัปเดตรายชื่อสมาชิกทั้ง 910 ราย (เลข 1–1495 และ ส1–ส28) ลงฐานข้อมูลโดยตรงผ่านระบบเว็บ
-                โดยไม่ทับยอดเงินฝากสัจจะที่มีอยู่แล้ว
-              </p>
-            </div>
+            <h3 className="text-sm font-bold text-[#0F172A]">ซิงค์ทะเบียนสมาชิก 910 คน</h3>
           </div>
           <Button
             variant="secondary"
@@ -321,7 +283,7 @@ export function DevAutoUpdaterPanel({
             className="shrink-0"
           >
             <Users className="h-4 w-4" />
-            {running ? 'กำลังทำงาน...' : 'ซิงค์สมาชิก 910 คนทันที'}
+            {running ? 'กำลังทำงาน...' : 'ซิงค์สมาชิก 910 คน'}
           </Button>
         </div>
       </Card>
@@ -329,17 +291,10 @@ export function DevAutoUpdaterPanel({
       {onOpenContractImport && (
         <Card className="border-amber-300 bg-amber-50/40 p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-[#0F172A]">
-                นำเข้าสัญญาเงินกู้ปัจจุบัน (ชุด 171 สัญญาของ ศักดิ์นรินทร์ + อัปโหลด CSV เจ้าหน้าที่คนอื่น)
-              </h3>
-              <p className="mt-0.5 text-xs text-[#475569]">
-                แปลงเลขสัญญาเดือนหลักเดียวเป็น 2 หลักอัตโนมัติ (เช่น 13-3/68 → 13-03/68) พร้อมผูกผู้ค้ำประกันและระบุเดือนค้างดอกเบี้ยยกมาได้
-              </p>
-            </div>
+            <h3 className="text-sm font-bold text-[#0F172A]">นำเข้าสัญญาเงินกู้ (171 สัญญา / CSV)</h3>
             <Button variant="gold" onClick={onOpenContractImport} className="shrink-0">
               <Zap className="h-4 w-4" />
-              เปิดหน้านำเข้า 171 สัญญา / CSV
+              นำเข้าสัญญา / CSV
             </Button>
           </div>
         </Card>

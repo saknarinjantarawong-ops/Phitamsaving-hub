@@ -29,7 +29,6 @@ import {
   formatBaht,
   formatBahtUnit,
   formatContractNo,
-  formatPeriodLabel,
   loanTypeLabel,
 } from '../lib/format'
 import type {
@@ -190,11 +189,6 @@ export function ExecutiveDashboard() {
     <div className="space-y-6">
       <PageHeader
         title="แดชบอร์ดผู้บริหาร"
-        subtitle={
-          activeBusinessDay
-            ? `กลุ่มออมทรัพย์เพื่อการผลิต บ้านพิตำ • รอบที่เปิดอยู่: ${formatPeriodLabel(activeBusinessDay.year_be, activeBusinessDay.month, false)}`
-            : 'กลุ่มออมทรัพย์เพื่อการผลิต บ้านพิตำ • ภาพรวมการเงินของกลุ่ม'
-        }
         actions={
           <Button variant="outline" size="sm" onClick={loadData}>
             รีเฟรชข้อมูล
@@ -210,28 +204,28 @@ export function ExecutiveDashboard() {
         <StatCard
           label="เงินฝากสัจจะรวม"
           value={`${formatBaht(totalSavings)} ฿`}
-          hint={`รวม ${formatBaht(totalShares)} หุ้น (10 บ./หุ้น)`}
+          hint={`${formatBaht(totalShares)} หุ้น`}
           icon={<PiggyBank className="h-5 w-5" />}
           tone="blue"
         />
         <StatCard
           label="ยอดหนี้เงินกู้คงเหลือ"
           value={`${formatBaht(totalOutstanding)} ฿`}
-          hint={`${contracts.length} สัญญาที่ยังผ่อนชำระ`}
+          hint={`${contracts.length} สัญญา`}
           icon={<Banknote className="h-5 w-5" />}
           tone="navy"
         />
         <StatCard
           label="ดอกเบี้ยสะสมที่รับชำระ"
           value={`${formatBaht(totalInterestCollected)} ฿`}
-          hint={`เงินต้นรับคืนแล้ว ${formatBaht(totalPrincipalCollected)} ฿`}
+          hint={`เงินต้นรับคืน ${formatBaht(totalPrincipalCollected)} ฿`}
           icon={<Coins className="h-5 w-5" />}
           tone="gold"
         />
         <StatCard
-          label="สมาชิกทั้งหมด (ปกติ)"
+          label="สมาชิกทั้งหมด"
           value={`${formatBaht(activeMembers.length)} คน`}
-          hint={`ฌาปนกิจปกติ ${cremationActive} • พ้นสิทธิ์ ${cremationForfeited}`}
+          hint={`ฌาปนกิจ ${cremationActive} • พ้นสิทธิ์ ${cremationForfeited}`}
           icon={<Users className="h-5 w-5" />}
           tone="green"
         />
@@ -240,16 +234,13 @@ export function ExecutiveDashboard() {
       {/* Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <Card className="p-5 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold text-[#0F172A]">กระแสเงินสดรายเดือน (6 เดือนล่าสุด)</h2>
-              <p className="text-xs text-[#64748B]">เปรียบเทียบเงินฝากสัจจะ, รับคืนเงินต้น และดอกเบี้ย</p>
-            </div>
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-[#0F172A]">กระแสเงินสดรายเดือน</h2>
           </div>
           <div className="h-72 w-full">
             {monthlyChartData.length === 0 ? (
               <div className="flex h-full items-center justify-center rounded-lg bg-slate-50 text-sm text-[#64748B]">
-                ยังไม่มีข้อมูลธุรกรรมรายเดือน
+                ยังไม่มีข้อมูล
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -274,12 +265,11 @@ export function ExecutiveDashboard() {
         <Card className="p-5 lg:col-span-5">
           <div className="mb-4">
             <h2 className="text-base font-bold text-[#0F172A]">สัดส่วนยอดหนี้แยกตามประเภทเงินกู้</h2>
-            <p className="text-xs text-[#64748B]">ยอดเงินต้นคงเหลือปัจจุบัน</p>
           </div>
           <div className="h-72 w-full">
             {totalOutstanding === 0 ? (
               <div className="flex h-full items-center justify-center rounded-lg bg-slate-50 text-sm text-[#64748B]">
-                ยังไม่มีสัญญาเงินกู้ที่มียอดคงเหลือ
+                ยังไม่มีข้อมูล
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -309,23 +299,16 @@ export function ExecutiveDashboard() {
 
       {/* Pending Loan Approvals (President) */}
       <Card className="p-5">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <FileCheck2 className="h-5 w-5 text-[#1E3A8A]" />
-            <h2 className="text-base font-bold text-[#0F172A]">
-              คำขอสินเชื่อรออนุมัติ ({pendingLoans.length})
-            </h2>
-          </div>
-          {isPresident ? (
-            <Badge variant="gold">คุณมีสิทธิ์อนุมัติ</Badge>
-          ) : (
-            <Badge variant="neutral">เฉพาะประธานอนุมัติ</Badge>
-          )}
+        <div className="mb-4 flex items-center gap-2">
+          <FileCheck2 className="h-5 w-5 text-[#1E3A8A]" />
+          <h2 className="text-base font-bold text-[#0F172A]">
+            คำขอสินเชื่อรออนุมัติ ({pendingLoans.length})
+          </h2>
         </div>
 
         {pendingLoans.length === 0 ? (
           <p className="rounded-lg bg-slate-50 p-4 text-center text-sm text-[#64748B]">
-            ไม่มีคำขอสินเชื่อที่รอการพิจารณา
+            ไม่มีรายการรออนุมัติ
           </p>
         ) : (
           <div className="space-y-3">
@@ -344,9 +327,9 @@ export function ExecutiveDashboard() {
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#475569] tabular-nums">
                     <span>ขอกู้: <strong className="text-[#0F172A]">{formatBahtUnit(req.requested_amount)}</strong></span>
-                    <span>สัจจะปัจจุบัน: <strong>{formatBahtUnit(req.snapshot_savings)}</strong></span>
+                    <span>สัจจะ: <strong>{formatBahtUnit(req.snapshot_savings)}</strong></span>
                     <span>หนี้เดิม ({req.snapshot_active_contracts} สัญญา): <strong>{formatBahtUnit(req.snapshot_active_debt)}</strong></span>
-                    <span>ภาระค้ำประกัน: <strong>{formatBahtUnit(req.snapshot_guarantee_liability)}</strong></span>
+                    <span>ภาระค้ำ: <strong>{formatBahtUnit(req.snapshot_guarantee_liability)}</strong></span>
                   </div>
                   {req.purpose && <p className="text-xs text-[#64748B]">วัตถุประสงค์: {req.purpose}</p>}
                 </div>
@@ -408,23 +391,16 @@ export function ExecutiveDashboard() {
 
       {/* Pending Partial Withdrawal Approvals (President / DevManager) */}
       <Card className="p-5">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <HeartHandshake className="h-5 w-5 text-[#A16207]" />
-            <h2 className="text-base font-bold text-[#0F172A]">
-              คำขอถอนเงินสัจจะบางส่วนรออนุมัติ ({pendingWithdrawals.length})
-            </h2>
-          </div>
-          {isPresident || isDevManager ? (
-            <Badge variant="gold">ประธาน/DevManager อนุมัติ</Badge>
-          ) : (
-            <Badge variant="neutral">อ่านอย่างเดียว</Badge>
-          )}
+        <div className="mb-4 flex items-center gap-2">
+          <HeartHandshake className="h-5 w-5 text-[#A16207]" />
+          <h2 className="text-base font-bold text-[#0F172A]">
+            คำขอถอนเงินสัจจะบางส่วนรออนุมัติ ({pendingWithdrawals.length})
+          </h2>
         </div>
 
         {pendingWithdrawals.length === 0 ? (
           <p className="rounded-lg bg-slate-50 p-4 text-center text-sm text-[#64748B]">
-            ไม่มีคำขอถอนบางส่วนที่รออนุมัติ
+            ไม่มีรายการรออนุมัติ
           </p>
         ) : (
           <div className="space-y-3">
@@ -500,20 +476,17 @@ export function ExecutiveDashboard() {
                   ? formatContractNo(mNo, activeBusinessDay.month, activeBusinessDay.year_be)
                   : null
               return activeBusinessDay ? (
-                <Alert variant="info">
-                  เมื่อกดอนุมัติ ระบบจะสร้างสัญญาเงินกู้เลขที่{' '}
-                  <code className="font-bold text-[#1E3A8A]">{previewNo ?? 'เลขสมาชิก-ดด/ปป'}</code>{' '}
-                  (อ้างอิงรอบวันทำการที่เปิดอยู่ • กู้ได้ไม่เกิน 1 สัญญา/เดือน) พร้อมผูกผู้ดูแลและผู้ค้ำประกันให้อัตโนมัติทันที
-                </Alert>
+                previewNo ? (
+                  <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-xs font-semibold text-[#0F172A]">
+                    เลขที่สัญญา: <span className="font-mono text-[#1E3A8A]">{previewNo}</span>
+                  </div>
+                ) : null
               ) : (
-                <Alert variant="warning">
-                  ยังไม่มีรอบวันทำการที่เปิดอยู่ กรุณาให้ DevManager เปิดรอบวันทำการก่อน จึงจะอนุมัติและออกเลขที่สัญญาประจำเดือนได้
-                </Alert>
+                <Alert variant="error">ยังไม่มีรอบวันทำการที่เปิดอยู่</Alert>
               )
             })()}
           <TextareaField
-            label="หมายเหตุการพิจารณา (ไม่บังคับ)"
-            placeholder="ระบุเหตุผลหรือข้อความเพิ่มเติม..."
+            label="หมายเหตุ"
             value={reviewNote}
             onChange={(e) => setReviewNote(e.target.value)}
           />
@@ -531,7 +504,7 @@ export function ExecutiveDashboard() {
                   !activeBusinessDay)
               }
             >
-              {submitting ? 'กำลังบันทึก...' : 'ยืนยันการตัดสินใจ'}
+              {submitting ? 'กำลังบันทึก...' : 'ยืนยัน'}
             </Button>
           </div>
         </div>

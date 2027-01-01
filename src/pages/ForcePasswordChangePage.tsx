@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { CheckCircle2, Eye, EyeOff, KeyRound, LogOut, ShieldAlert } from 'lucide-react'
+import { Eye, EyeOff, KeyRound, LogOut } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { ROLE_LABELS } from '../types/database'
 import { Alert, Badge, Button } from '../components/ui'
@@ -11,9 +11,6 @@ export function ForcePasswordChangePage() {
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  const minLenOk = newPassword.length >= 6
-  const matchOk = newPassword.length > 0 && newPassword === confirmPassword
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -50,10 +47,7 @@ export function ForcePasswordChangePage() {
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#A16207] text-white shadow-lg ring-4 ring-amber-400/25">
             <KeyRound className="h-7 w-7" />
           </div>
-          <h1 className="text-lg font-bold tracking-tight">ตั้งรหัสผ่านใหม่ก่อนเข้าใช้งาน</h1>
-          <p className="mt-1 text-xs font-medium text-amber-300">
-            การเข้าสู่ระบบครั้งแรก • บังคับเปลี่ยนรหัสผ่านเพื่อความปลอดภัย
-          </p>
+          <h1 className="text-lg font-bold tracking-tight">ตั้งรหัสผ่านใหม่</h1>
         </div>
 
         <div className="space-y-4 p-6">
@@ -72,11 +66,6 @@ export function ForcePasswordChangePage() {
             )}
           </div>
 
-          <Alert variant="warning" title="กำหนดรหัสผ่านส่วนตัวของคุณ">
-            บัญชีของคุณยังใช้รหัสผ่านเริ่มต้นอยู่ กรุณาตั้งรหัสผ่านใหม่ที่{' '}
-            <strong>ไม่ซ้ำกับรหัสผ่านเดิม</strong> จึงจะเข้าใช้งานระบบได้
-          </Alert>
-
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
@@ -91,19 +80,18 @@ export function ForcePasswordChangePage() {
                   {showPassword ? (
                     <>
                       <EyeOff className="h-3.5 w-3.5" />
-                      ซ่อนรหัสผ่าน
+                      ซ่อน
                     </>
                   ) : (
                     <>
                       <Eye className="h-3.5 w-3.5" />
-                      แสดงรหัสผ่าน
+                      แสดง
                     </>
                   )}
                 </button>
               </div>
               <input
                 type={showPassword ? 'text' : 'password'}
-                placeholder="ตั้งรหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร"
                 autoComplete="new-password"
                 minLength={6}
                 value={newPassword}
@@ -119,7 +107,6 @@ export function ForcePasswordChangePage() {
               </label>
               <input
                 type={showPassword ? 'text' : 'password'}
-                placeholder="กรอกรหัสผ่านใหม่อีกครั้งให้ตรงกัน"
                 autoComplete="new-password"
                 minLength={6}
                 value={confirmPassword}
@@ -127,38 +114,6 @@ export function ForcePasswordChangePage() {
                 required
                 className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1E3A8A] focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/20"
               />
-            </div>
-
-            {/* Password rules checklist */}
-            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-              <div
-                className={`flex items-center gap-2 ${
-                  minLenOk ? 'font-semibold text-emerald-700' : 'text-[#475569]'
-                }`}
-              >
-                <CheckCircle2
-                  className={`h-4 w-4 shrink-0 ${
-                    minLenOk ? 'text-emerald-600' : 'text-slate-300'
-                  }`}
-                />
-                <span>ความยาวอย่างน้อย 6 ตัวอักษร</span>
-              </div>
-              <div
-                className={`flex items-center gap-2 ${
-                  matchOk ? 'font-semibold text-emerald-700' : 'text-[#475569]'
-                }`}
-              >
-                <CheckCircle2
-                  className={`h-4 w-4 shrink-0 ${
-                    matchOk ? 'text-emerald-600' : 'text-slate-300'
-                  }`}
-                />
-                <span>รหัสผ่านใหม่ทั้ง 2 ช่องตรงกัน</span>
-              </div>
-              <div className="flex items-center gap-2 text-[#475569]">
-                <ShieldAlert className="h-4 w-4 shrink-0 text-[#A16207]" />
-                <span>รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเริ่มต้นเดิม</span>
-              </div>
             </div>
 
             {error && <Alert variant="error">{error}</Alert>}
@@ -171,7 +126,7 @@ export function ForcePasswordChangePage() {
               disabled={submitting}
             >
               <KeyRound className="h-4 w-4" />
-              {submitting ? 'กำลังบันทึกรหัสผ่านใหม่...' : 'บันทึกรหัสผ่านใหม่และเข้าสู่ระบบ'}
+              {submitting ? 'กำลังบันทึก...' : 'บันทึกรหัสผ่านใหม่'}
             </Button>
           </form>
 

@@ -18,10 +18,10 @@ import type {
   Member,
   SavingsTransaction,
 } from '../types/database'
-import { Alert, Badge, Button, Card, PageHeader, Spinner, StatCard } from '../components/ui'
+import { Button, Card, PageHeader, Spinner, StatCard } from '../components/ui'
 
 export function ReportsPage() {
-  const { user, profile, isLoanOfficer, isSavingsOfficer } = useAuth()
+  const { user, isLoanOfficer, isSavingsOfficer } = useAuth()
   const [loading, setLoading] = useState(true)
   const [mode, setMode] = useState<'bday' | 'yearly'>('bday')
   const [businessDays, setBusinessDays] = useState<BusinessDay[]>([])
@@ -146,7 +146,6 @@ export function ReportsPage() {
     <div className="space-y-5">
       <PageHeader
         title="รายงานวันทำการ / รายงานสิ้นปี"
-        subtitle={`เฉพาะข้อมูลในความดูแลของ ${profile?.prefix || ''}${profile?.full_name || ''} เท่านั้น`}
         actions={
           <div className="no-print flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={handleExportCsv}>
@@ -160,10 +159,6 @@ export function ReportsPage() {
           </div>
         }
       />
-
-      <Alert variant="info">
-        รายงานนี้แยกสิทธิ์อย่างเคร่งครัด — จะดึงเฉพาะสัญญาเงินกู้และสมาชิกที่ <strong>คุณเป็นผู้ดูแลเท่านั้น</strong> ไม่นำข้อมูลของเจ้าหน้าที่คนอื่นมารวม
-      </Alert>
 
       <Card className="no-print flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
         <div className="inline-flex rounded-lg border border-[#CBD5E1] bg-slate-100 p-1">
@@ -256,12 +251,9 @@ export function ReportsPage() {
 
           {isSavingsOfficer && (
             <Card className="p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#0F172A]">
-                  รายการฝ่ายสัจจะ ({savingsTx.length}) & ฌาปนกิจ ({cremationPayments.length})
-                </h2>
-                <Badge variant="blue">เฉพาะสมาชิกของคุณ</Badge>
-              </div>
+              <h2 className="mb-3 text-base font-bold text-[#0F172A]">
+                รายการฝ่ายสัจจะ ({savingsTx.length}) & ฌาปนกิจ ({cremationPayments.length})
+              </h2>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[540px] text-left text-sm">
                   <thead className="border-b border-[#E2E8F0] bg-slate-50 text-xs text-[#475569]">

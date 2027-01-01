@@ -437,10 +437,7 @@ export function DevManagerPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="จัดการระบบ (DevManager)"
-        subtitle="อัปเดตระบบอัตโนมัติ 1 คลิก • รอบวันทำการ ฌาปนกิจ บัญชีผู้ใช้ อนุมัติ Void และ Audit Log"
-      />
+      <PageHeader title="จัดการระบบ (DevManager)" />
 
       {feedback && (
         <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
@@ -480,15 +477,12 @@ export function DevManagerPage() {
       {tab === 'bday' && (
         <div className="space-y-5">
           <Card className="p-5">
-            <h2 className="mb-3 text-base font-bold text-[#0F172A]">เปิดรอบวันทำการใหม่ (ตั้งดอกเบี้ยอัตโนมัติ)</h2>
-            <Alert variant="info" className="mb-4">
-              เมื่อเปิดรอบใหม่ ระบบจะตั้งดอกเบี้ย 1 เดือน (<strong>ปัดขึ้นเป็นบาทเต็ม</strong>) ให้ทุกสัญญาที่มียอดหนี้คงเหลือทันที
-            </Alert>
+            <h2 className="mb-3 text-base font-bold text-[#0F172A]">เปิดรอบวันทำการ</h2>
             <form onSubmit={handleOpenBday} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
               <InputField label="ปี พ.ศ." type="number" value={bdayYearBE} onChange={(e) => setBdayYearBE(Number(e.target.value))} required />
-              <InputField label="เดือน (1-12)" type="number" min={1} max={12} value={bdayMonth} onChange={(e) => setBdayMonth(Number(e.target.value))} required />
+              <InputField label="เดือน" type="number" min={1} max={12} value={bdayMonth} onChange={(e) => setBdayMonth(Number(e.target.value))} required />
               <InputField label="วันที่ทำการ" type="date" value={bdayDate} onChange={(e) => setBdayDate(e.target.value)} required />
-              <InputField label="จำนวนศพฌาปนกิจ (ศพละ 50 บ.)" type="number" min={0} value={bdayDeaths} onChange={(e) => setBdayDeaths(Number(e.target.value))} required />
+              <InputField label="จำนวนศพฌาปนกิจ" type="number" min={0} value={bdayDeaths} onChange={(e) => setBdayDeaths(Number(e.target.value))} required />
               <Button type="submit" variant="primary" disabled={submitting}>เปิดรอบวันทำการ</Button>
             </form>
           </Card>
@@ -506,7 +500,7 @@ export function DevManagerPage() {
                       </Badge>
                     </div>
                     <p className="text-xs text-[#64748B]">
-                      วันที่ทำการ: {formatThaiDate(b.business_date, false)} • ฌาปนกิจ {b.cremation_deaths} ศพ ({b.cremation_deaths * b.cremation_fee_per_death} บ./คน)
+                      {formatThaiDate(b.business_date, false)} • ฌาปนกิจ {b.cremation_deaths} ศพ ({b.cremation_deaths * b.cremation_fee_per_death} บ./คน)
                     </p>
                   </div>
                   {b.status === 'open' && (
@@ -539,10 +533,7 @@ export function DevManagerPage() {
       {tab === 'users' && (
         <div className="space-y-5">
           <Card className="p-5">
-            <h2 className="mb-2 text-base font-bold text-[#0F172A]">สร้างบัญชีเจ้าหน้าที่ / ผู้บริหาร (ปิดสมัครเองหน้าเว็บ)</h2>
-            <Alert variant="info" className="mb-3.5">
-              บัญชีที่เพิ่มใหม่ทุกบัญชี หลังล็อกอินครั้งแรก ระบบจะ<strong>บังคับให้ตั้งรหัสผ่านส่วนตัวใหม่ทันที</strong> และรหัสผ่านใหม่ต้อง<strong>ไม่ซ้ำกับรหัสผ่านเริ่มต้น</strong>
-            </Alert>
+            <h2 className="mb-3 text-base font-bold text-[#0F172A]">สร้างบัญชีเจ้าหน้าที่ / ผู้บริหาร</h2>
             <form onSubmit={handleCreateStaff} className="space-y-3.5">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <InputField label="อีเมล *" type="email" value={staffEmail} onChange={(e) => setStaffEmail(e.target.value)} required />
@@ -555,7 +546,7 @@ export function DevManagerPage() {
               </div>
               <InputField label="เบอร์โทรศัพท์" value={staffPhone} onChange={(e) => setStaffPhone(e.target.value)} />
               <div>
-                <p className="mb-1.5 text-xs font-semibold text-[#334155]">เลือกบทบาท / ฝ่ายงาน (ถือหลายตำแหน่งได้) *</p>
+                <p className="mb-1.5 text-xs font-semibold text-[#334155]">บทบาท / ฝ่ายงาน *</p>
                 <div className="flex flex-wrap gap-2">
                   {ALL_ROLES.map((r) => {
                     const active = staffRoles.includes(r)
@@ -640,7 +631,7 @@ export function DevManagerPage() {
       {/* TAB: Void Approvals */}
       {tab === 'voids' && (
         <Card className="p-5">
-          <h2 className="mb-3 text-base font-bold text-[#0F172A]">คำขอยกเลิกรายการทางการเงิน (Void Requests)</h2>
+          <h2 className="mb-3 text-base font-bold text-[#0F172A]">คำขอยกเลิกรายการ</h2>
           {voidRequests.length === 0 ? (
             <p className="text-sm text-[#64748B]">ยังไม่มีคำขอยกเลิก</p>
           ) : (
@@ -655,7 +646,7 @@ export function DevManagerPage() {
                       </Badge>
                     </div>
                     <p className="font-semibold text-[#0F172A]">เหตุผล: {v.reason}</p>
-                    <p className="text-xs text-[#64748B]">ส่งเมื่อ {formatThaiDateTime(v.created_at)}</p>
+                    <p className="text-xs text-[#64748B]">{formatThaiDateTime(v.created_at)}</p>
                   </div>
                   {v.status === 'pending' && (
                     <div className="flex gap-2">
@@ -679,13 +670,13 @@ export function DevManagerPage() {
       {/* TAB: Interest Rates */}
       {tab === 'rates' && (
         <Card className="p-5">
-          <h2 className="mb-3 text-base font-bold text-[#0F172A]">อัตราดอกเบี้ยเงินกู้ (ต่อเดือน — ปัดขึ้นบาทเต็ม)</h2>
+          <h2 className="mb-3 text-base font-bold text-[#0F172A]">อัตราดอกเบี้ยเงินกู้</h2>
           <div className="space-y-3">
             {loanTypes.map((lt) => (
               <div key={lt.code} className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-bold text-[#0F172A]">{lt.name_th}</p>
-                  <p className="text-xs text-[#64748B]">รหัส: {lt.code}</p>
+                  <p className="text-xs text-[#64748B]">{lt.code}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -727,7 +718,7 @@ export function DevManagerPage() {
                   : 'text-[#475569] hover:bg-slate-50'
               }`}
             >
-              นำเข้าสัญญาเงินกู้ (CSV / ชุด 171 สัญญา)
+              สัญญาเงินกู้
             </button>
             <button
               type="button"
@@ -738,7 +729,7 @@ export function DevManagerPage() {
                   : 'text-[#475569] hover:bg-slate-50'
               }`}
             >
-              นำเข้าทะเบียนสมาชิก / ยอดสัจจะ (CSV)
+              ทะเบียนสมาชิก
             </button>
           </div>
 
@@ -751,17 +742,13 @@ export function DevManagerPage() {
           ) : (
             <Card className="space-y-4 p-5">
               <h2 className="text-base font-bold text-[#0F172A]">
-                นำเข้า / อัปเดตข้อมูลสมาชิกและยอดสัจจะ (.csv)
+                นำเข้าข้อมูลสมาชิก (.csv)
               </h2>
-              <Alert variant="info">
-                รองรับคอลัมน์ <code>No.</code> หรือ <code>เลขสมาชิก</code>, <code>คำนำหน้า</code>,{' '}
-                <code>ชื่อ-สกุล</code>, <code>สัจจะรายเดือน</code>, <code>สัจจะสะสม</code> (รหัสซ้ำจะอัปเดตข้อมูลให้เป็นปัจจุบันโดยอัตโนมัติ)
-              </Alert>
               <input type="file" accept=".csv" onChange={handleCsvFile} className="text-sm" />
               {csvPreviewRows.length > 0 && (
                 <>
                   <p className="text-xs font-semibold text-[#1E3A8A]">
-                    พบทั้งหมด {csvPreviewRows.length} แถว (ตัวอย่าง 5 แถวแรก)
+                    {csvPreviewRows.length} แถว
                   </p>
                   <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
                     <table className="w-full text-left text-xs">
@@ -801,7 +788,7 @@ export function DevManagerPage() {
       {/* TAB: Audit Log */}
       {tab === 'audit' && (
         <Card className="p-5">
-          <h2 className="mb-3 text-base font-bold text-[#0F172A]">Audit Log (80 รายการล่าสุด)</h2>
+          <h2 className="mb-3 text-base font-bold text-[#0F172A]">Audit Log</h2>
           <div className="space-y-2">
             {auditLogs.map((a) => (
               <div key={a.id} className="rounded-lg border border-[#E2E8F0] bg-slate-50/70 p-3 text-xs">

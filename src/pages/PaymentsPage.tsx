@@ -198,7 +198,6 @@ export function PaymentsPage() {
     <div className="space-y-5">
       <PageHeader
         title="รับชำระเงินกู้"
-        subtitle={`Index สัญญาของคุณพร้อมใช้งาน (${indexedEntries.length} สมาชิก) • ยังไม่ต้องพิมพ์ใบเสร็จ (เขียนลงสมุดสมาชิก)`}
         actions={
           <Button
             variant="outline"
@@ -208,15 +207,13 @@ export function PaymentsPage() {
               await loadRecentPayments()
             }}
           >
-            อัปเดต Index
+            รีเฟรชข้อมูล
           </Button>
         }
       />
 
       {!activeBusinessDay && (
-        <Alert variant="warning" title="รอบวันทำการยังไม่เปิด">
-          ไม่สามารถบันทึกรับชำระได้จนกว่า DevManager จะเปิดรอบวันทำการใหม่
-        </Alert>
+        <Alert variant="warning">รอบวันทำการยังไม่เปิด</Alert>
       )}
 
       {feedback && (
@@ -227,22 +224,20 @@ export function PaymentsPage() {
       <Card className="p-4 sm:p-5">
         <form onSubmit={handleLookupSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <InputField
-            label="กรอกเลขสมาชิก (Member No.)"
+            label="เลขสมาชิก"
             type="text"
-            placeholder="เช่น 1, 359 หรือ ส1"
             value={memberNoInput}
             onChange={(e) => setMemberNoInput(e.target.value)}
             className="flex-1"
           />
           <Button type="submit" variant="primary" className="sm:w-40">
             <Search className="h-4 w-4" />
-            ค้นหาจาก Index
+            ค้นหา
           </Button>
         </form>
 
         {indexedEntries.length > 0 && (
           <div className="mt-4">
-            <p className="mb-2 text-xs font-medium text-[#64748B]">เลือกด่วนจากสมาชิกที่คุณดูแล:</p>
             <div className="flex flex-wrap gap-2">
               {indexedEntries.slice(0, 24).map(([mNo, list]) => {
                 const maxDue = Math.max(0, ...list.map((c) => c.unpaidDues.length))
@@ -278,8 +273,7 @@ export function PaymentsPage() {
       {selectedMemberNo != null && selectedContracts.length === 0 ? (
         <EmptyState
           icon={<Banknote className="h-6 w-6" />}
-          title={`ไม่พบสัญญาในความดูแลของคุณสำหรับสมาชิก #${selectedMemberNo}`}
-          description="กฎของกลุ่ม: สมาชิกต้องชำระเงินกู้กับเจ้าหน้าที่ผู้ดูแลสัญญาคนเดิมเสมอ"
+          title={`ไม่พบสัญญาสำหรับสมาชิก #${selectedMemberNo}`}
         />
       ) : activeContract ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -309,7 +303,7 @@ export function PaymentsPage() {
                         #{c.member?.member_no} {c.member?.prefix}{c.member?.full_name}
                       </p>
                       <p className="text-xs text-[#64748B]">
-                        {loanTypeLabel(c.loan_type_code)} • ดอกเบี้ย {c.interest_rate_percent}% / เดือน (ปัดขึ้น)
+                        {loanTypeLabel(c.loan_type_code)} • {c.interest_rate_percent}% / เดือน
                       </p>
                     </div>
                     {c.unpaidDues.length >= 2 ? (
@@ -334,15 +328,12 @@ export function PaymentsPage() {
             <h2 className="text-base font-bold text-[#0F172A]">
               บันทึกรับชำระ — {activeContract.contract_no}
             </h2>
-            <p className="mt-0.5 text-xs text-[#64748B]">
-              ตัดชำระดอกเบี้ยทีละเต็มเดือนตามลำดับเก่าสุดก่อน (FIFO) • ไม่มีค่าปรับ
-            </p>
 
             <form onSubmit={handleRecordPayment} className="mt-4 space-y-4">
               {totalUnpaidMonths > 0 ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
                   <p className="text-xs font-bold text-amber-900">
-                    รายการดอกเบี้ยที่ยังไม่ชำระ ({totalUnpaidMonths} เดือน)
+                    ดอกเบี้ยค้างชำระ ({totalUnpaidMonths} เดือน)
                   </p>
                   <div className="mt-2 space-y-1.5">
                     {activeContract.unpaidDues.map((d, idx) => (
@@ -364,7 +355,7 @@ export function PaymentsPage() {
 
                   <div className="mt-3">
                     <label className="mb-1 block text-xs font-semibold text-[#334155]">
-                      เลือกจำนวนเดือนดอกเบี้ยที่จะชำระรอบนี้ (เต็มเดือน FIFO)
+                      จำนวนเดือนดอกเบี้ยที่ชำระ
                     </label>
                     <select
                       value={interestMonths}
@@ -378,8 +369,8 @@ export function PaymentsPage() {
                       {Array.from({ length: totalUnpaidMonths + 1 }, (_, i) => i).map((m) => (
                         <option key={m} value={m}>
                           {m === 0
-                            ? 'ยังไม่ชำระดอกเบี้ยรอบนี้ (0 เดือน)'
-                            : `ชำระ ${m} เดือนเก่าสุด (${formatBahtUnit(
+                            ? '0 เดือน'
+                            : `${m} เดือน (${formatBahtUnit(
                                 activeContract.unpaidDues
                                   .slice(0, m)
                                   .reduce((s, d) => s + Number(d.amount_due), 0)
@@ -391,9 +382,7 @@ export function PaymentsPage() {
                   </div>
                 </div>
               ) : (
-                <Alert variant="success" title="ไม่มีดอกเบี้ยค้างชำระ">
-                  สามารถเลือกชำระเงินต้นได้ทันที
-                </Alert>
+                <Alert variant="success">ไม่มีดอกเบี้ยค้างชำระ</Alert>
               )}
 
               {/* Principal Input (Locked until ALL interest cleared!) */}
@@ -405,31 +394,25 @@ export function PaymentsPage() {
                   max={activeContract.remaining_principal}
                   step="1"
                   disabled={!allInterestCleared}
-                  placeholder={
-                    allInterestCleared
-                      ? `สูงสุด ${formatBaht(activeContract.remaining_principal)} บาท (เว้นว่างได้)`
-                      : 'ต้องชำระดอกเบี้ยให้ครบทุกเดือนก่อน'
-                  }
                   value={allInterestCleared ? principalPaid : ''}
                   onChange={(e) => setPrincipalPaid(e.target.value)}
                 />
                 {!allInterestCleared && (
                   <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-700">
                     <Lock className="h-3.5 w-3.5" />
-                    เงื่อนไขกลุ่ม: ต้องชำระดอกเบี้ยที่ค้างทั้งหมด ({totalUnpaidMonths} เดือน) ก่อนจึงจะชำระเงินต้นได้
+                    ต้องชำระดอกเบี้ยครบ {totalUnpaidMonths} เดือนก่อน
                   </p>
                 )}
               </div>
 
               <InputField
-                label="หมายเหตุ (ไม่บังคับ)"
-                placeholder="เช่น จ่ายเงินสด เขียนลงสมุดแล้ว"
+                label="หมายเหตุ"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
 
               <div className="flex items-center justify-between rounded-xl bg-[#0F172A] px-4 py-3 text-white tabular-nums">
-                <span className="text-sm font-medium text-slate-200">รวมยอดที่ต้องรับชำระ</span>
+                <span className="text-sm font-medium text-slate-200">รวมรับชำระ</span>
                 <span className="text-xl font-bold text-amber-300">{formatBahtUnit(totalPayNow)}</span>
               </div>
 
@@ -446,7 +429,7 @@ export function PaymentsPage() {
       <Card className="p-5">
         <div className="mb-3 flex items-center gap-2">
           <History className="h-5 w-5 text-[#1E3A8A]" />
-          <h2 className="text-base font-bold text-[#0F172A]">ประวัติรับชำระล่าสุดของคุณ</h2>
+          <h2 className="text-base font-bold text-[#0F172A]">ประวัติรับชำระล่าสุด</h2>
         </div>
         {recentPayments.length === 0 ? (
           <p className="text-sm text-[#64748B]">ยังไม่มีรายการรับชำระ</p>
@@ -497,7 +480,7 @@ export function PaymentsPage() {
       <Modal
         open={Boolean(overduePopup)}
         onClose={() => setOverduePopup(null)}
-        title="แจ้งเตือนค้างชำระดอกเบี้ย!"
+        title="แจ้งเตือนค้างชำระดอกเบี้ย"
       >
         {overduePopup && (
           <div className="space-y-4">
@@ -508,20 +491,17 @@ export function PaymentsPage() {
                   สมาชิก #{overduePopup.memberNo} {overduePopup.memberName}
                 </p>
                 <p className="mt-1 text-sm">
-                  สัญญา <strong>{overduePopup.contractNo}</strong> มีดอกเบี้ยค้างชำระ{' '}
+                  สัญญา <strong>{overduePopup.contractNo}</strong> ค้างชำระ{' '}
                   <strong className="text-red-700">{overduePopup.overdueMonths} เดือน</strong>{' '}
-                  (รวมเดือนปัจจุบันเป็น <strong>{overduePopup.totalMonthsDue} เดือน</strong>)
+                  (รวมรอบนี้ <strong>{overduePopup.totalMonthsDue} เดือน</strong>)
                 </p>
                 <p className="mt-1 text-sm font-bold tabular-nums">
-                  รวมดอกเบี้ยทั้งหมด {formatBahtUnit(overduePopup.totalDueAmount)}
+                  รวมดอกเบี้ย {formatBahtUnit(overduePopup.totalDueAmount)}
                 </p>
               </div>
             </div>
-            <p className="text-xs text-[#475569]">
-              หมายเหตุ: สามารถเลือกชำระดอกเบี้ยทีละเต็มเดือนก่อนได้ แต่จะต้องชำระดอกเบี้ยที่ค้างทั้งหมดให้ครบก่อน จึงจะสามารถชำระเงินต้นได้
-            </p>
             <Button variant="primary" className="w-full" onClick={() => setOverduePopup(null)}>
-              รับทราบและดำเนินการต่อ
+              รับทราบ
             </Button>
           </div>
         )}

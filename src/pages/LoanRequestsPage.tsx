@@ -155,10 +155,7 @@ export function LoanRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="คำขอสินเชื่อ & โอนย้ายสัญญา"
-        subtitle="สร้างคำขอส่งประธานอนุมัติ พร้อมสรุปสัจจะ หนี้เดิม และภาระค้ำประกันทันที"
-      />
+      <PageHeader title="คำขอสินเชื่อ & โอนย้ายสัญญา" />
 
       {feedback && (
         <Alert variant={feedback.type === 'success' ? 'success' : 'error'}>{feedback.text}</Alert>
@@ -173,7 +170,7 @@ export function LoanRequestsPage() {
 
           <form onSubmit={handleCreateRequest} className="space-y-4">
             <SelectField
-              label="1. เลือกสมาชิกผู้ขอกู้ *"
+              label="สมาชิกผู้ขอกู้ *"
               value={selectedMemberId}
               onChange={(e) => {
                 setSelectedMemberId(e.target.value)
@@ -190,46 +187,41 @@ export function LoanRequestsPage() {
             </SelectField>
 
             {/* Instant 3-Point Credit Snapshot */}
-            {snapshotLoading && <Spinner label="กำลังดึงข้อมูลสถานะการเงินของสมาชิก..." />}
+            {snapshotLoading && <Spinner label="กำลังโหลด..." />}
             {memberSnapshot && (
               <div className="rounded-xl border border-[#1E3A8A]/30 bg-[#EFF6FF]/60 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#1E3A8A]">
-                    สรุปข้อมูลสมาชิกทันทีก่อนสร้างคำขอ
-                  </p>
-                  {(() => {
-                    const selMember = members.find((m) => m.id === selectedMemberId)
-                    if (!selMember || !activeBusinessDay) return null
-                    const expectedNo = formatContractNo(
-                      selMember.member_no,
-                      activeBusinessDay.month,
-                      activeBusinessDay.year_be
-                    )
-                    const alreadyThisMonth = memberSnapshot.activeContracts.some(
-                      (c) => c.contract_no === expectedNo
-                    )
-                    return alreadyThisMonth ? (
-                      <Badge variant="red">
-                        มีสัญญารอบนี้แล้ว ({expectedNo}) — กู้ซ้ำในเดือนเดียวกันไม่ได้
-                      </Badge>
-                    ) : (
-                      <Badge variant="gold">
-                        เลขสัญญาเมื่ออนุมัติในรอบนี้: {expectedNo}
-                      </Badge>
-                    )
-                  })()}
-                </div>
+                {(() => {
+                  const selMember = members.find((m) => m.id === selectedMemberId)
+                  if (!selMember || !activeBusinessDay) return null
+                  const expectedNo = formatContractNo(
+                    selMember.member_no,
+                    activeBusinessDay.month,
+                    activeBusinessDay.year_be
+                  )
+                  const alreadyThisMonth = memberSnapshot.activeContracts.some(
+                    (c) => c.contract_no === expectedNo
+                  )
+                  return (
+                    <div className="flex justify-end">
+                      {alreadyThisMonth ? (
+                        <Badge variant="red">มีสัญญารอบนี้แล้ว ({expectedNo})</Badge>
+                      ) : (
+                        <Badge variant="gold">เลขสัญญา: {expectedNo}</Badge>
+                      )}
+                    </div>
+                  )
+                })()}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 tabular-nums">
                   <div className="rounded-lg bg-white p-3 border border-[#BFDBFE]">
-                    <p className="text-xs text-[#64748B]">1. เงินฝากสัจจะปัจจุบัน</p>
+                    <p className="text-xs text-[#64748B]">เงินฝากสัจจะ</p>
                     <p className="mt-1 text-lg font-bold text-[#1E3A8A]">{formatBahtUnit(memberSnapshot.savings)}</p>
                   </div>
                   <div className="rounded-lg bg-white p-3 border border-[#BFDBFE]">
-                    <p className="text-xs text-[#64748B]">2. สัญญาค้างชำระ ({memberSnapshot.activeContracts.length} สัญญา)</p>
+                    <p className="text-xs text-[#64748B]">หนี้คงเหลือ ({memberSnapshot.activeContracts.length} สัญญา)</p>
                     <p className="mt-1 text-lg font-bold text-[#0F172A]">{formatBahtUnit(memberSnapshot.totalDebt)}</p>
                   </div>
                   <div className="rounded-lg bg-white p-3 border border-[#BFDBFE]">
-                    <p className="text-xs text-[#64748B]">3. ภาระค้ำประกัน ({memberSnapshot.guarantees.length} สัญญา)</p>
+                    <p className="text-xs text-[#64748B]">ภาระค้ำประกัน ({memberSnapshot.guarantees.length} สัญญา)</p>
                     <p className="mt-1 text-lg font-bold text-[#A16207]">{formatBahtUnit(memberSnapshot.totalGuarantee)}</p>
                   </div>
                 </div>
@@ -237,12 +229,12 @@ export function LoanRequestsPage() {
                   <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
                     <p className="mb-1 flex items-center gap-1 font-bold">
                       <ShieldAlert className="h-4 w-4" />
-                      รายชื่อสมาชิกที่กำลังค้ำประกันอยู่:
+                      รายการค้ำประกัน:
                     </p>
                     <ul className="list-disc pl-5 space-y-0.5">
                       {memberSnapshot.guarantees.map((g) => (
                         <li key={g.guarantee_id}>
-                          #{g.borrower_member_no} {g.borrower_name} (สัญญา {g.contract_no}) — ภาระ{' '}
+                          #{g.borrower_member_no} {g.borrower_name} ({g.contract_no}) —{' '}
                           <strong>{formatBahtUnit(g.effective_liability)}</strong>
                         </li>
                       ))}
@@ -265,7 +257,7 @@ export function LoanRequestsPage() {
                 ))}
               </SelectField>
               <InputField
-                label="จำนวนเงินที่ขอกู้ (บาท) *"
+                label="จำนวนเงินกู้ (บาท) *"
                 type="number"
                 min="1"
                 step="1"
@@ -274,7 +266,7 @@ export function LoanRequestsPage() {
                 required
               />
               <SelectField
-                label="เจ้าหน้าที่ผู้ดูแลสัญญา *"
+                label="เจ้าหน้าที่ผู้ดูแล *"
                 value={assignedOfficerId}
                 onChange={(e) => setAssignedOfficerId(e.target.value)}
                 required
@@ -288,7 +280,7 @@ export function LoanRequestsPage() {
 
             <div>
               <span className="mb-1.5 block text-xs font-semibold text-[#334155]">
-                เลือกผู้ค้ำประกัน (เลือกได้หลายคน — นับเต็มยอดต่อคน)
+                ผู้ค้ำประกัน
               </span>
               <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto rounded-lg border border-[#CBD5E1] bg-slate-50 p-2.5">
                 {members
@@ -318,14 +310,14 @@ export function LoanRequestsPage() {
             </div>
 
             <TextareaField
-              label="วัตถุประสงค์การกู้"
+              label="วัตถุประสงค์"
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
             />
 
             <Button type="submit" variant="primary" disabled={submitting}>
               <Send className="h-4 w-4" />
-              {submitting ? 'กำลังส่งคำขอ...' : 'ส่งคำขอให้ประธานอนุมัติ'}
+              {submitting ? 'กำลังส่งคำขอ...' : 'ส่งคำขออนุมัติ'}
             </Button>
           </form>
         </Card>
@@ -372,7 +364,7 @@ export function LoanRequestsPage() {
         <Card className="p-5">
           <div className="mb-3 flex items-center gap-2">
             <ArrowRightLeft className="h-5 w-5 text-[#A16207]" />
-            <h2 className="text-base font-bold text-[#0F172A]">โอนย้ายสัญญา (กรณีเจ้าหน้าที่ลาออก/พ้นสภาพ)</h2>
+            <h2 className="text-base font-bold text-[#0F172A]">โอนย้ายสัญญา</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-left text-sm">
@@ -413,7 +405,7 @@ export function LoanRequestsPage() {
       >
         <form onSubmit={handleTransfer} className="space-y-4">
           <SelectField
-            label="โอนย้ายไปยังเจ้าหน้าที่คนใหม่ *"
+            label="เจ้าหน้าที่ผู้รับโอน *"
             value={newOfficerId}
             onChange={(e) => setNewOfficerId(e.target.value)}
             required
@@ -424,8 +416,7 @@ export function LoanRequestsPage() {
             ))}
           </SelectField>
           <TextareaField
-            label="เหตุผลการโอนย้าย *"
-            placeholder="เช่น เจ้าหน้าที่เดิมลาออก/พ้นสภาพ"
+            label="เหตุผล *"
             value={transferReason}
             onChange={(e) => setTransferReason(e.target.value)}
             required

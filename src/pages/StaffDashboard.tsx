@@ -15,9 +15,8 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
-import { ROLE_LABELS } from '../types/database'
 import { formatBaht, formatPeriodLabel, formatThaiDate } from '../lib/format'
-import { Alert, Badge, Button, Card, PageHeader, StatCard } from '../components/ui'
+import { Alert, Button, Card, PageHeader, StatCard } from '../components/ui'
 
 export function StaffDashboard() {
   const {
@@ -71,19 +70,12 @@ export function StaffDashboard() {
   const myOverdueContracts = allIndexedContracts.filter((c) => c.unpaidDues.length >= 2)
   const myDueContracts = allIndexedContracts.filter((c) => c.unpaidDues.length >= 1)
 
-  const isJanuary = activeBusinessDay?.month === 1
-  const isDecember = activeBusinessDay?.month === 12
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'เจ้าหน้าที่'
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={`สวัสดี, ${profile?.prefix || ''}${displayName}`}
-        subtitle={
-          roles.length > 0
-            ? `บทบาทของคุณ: ${roles.map((r) => ROLE_LABELS[r]).join(' • ')}`
-            : 'ยังไม่ได้กำหนดบทบาท กรุณาติดต่อ DevManager'
-        }
         actions={
           <Button
             variant="outline"
@@ -98,12 +90,9 @@ export function StaffDashboard() {
       />
 
       {roles.length === 0 && !schemaIncomplete && !schemaMissing && (
-        <Alert variant="info" title="ยังไม่พบบทบาทในเซสชันนี้">
+        <Alert variant="warning">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>
-              เข้าสู่ระบบด้วยอีเมล <strong>{user?.email || '-'}</strong> หากเพิ่งเพิ่มสิทธิ์ในฐานข้อมูล
-              กดปุ่มด้านขวาเพื่ออัปเดตสิทธิ์ล่าสุด
-            </span>
+            <span>ยังไม่ได้กำหนดบทบาท ({user?.email || '-'})</span>
             <Button
               variant="secondary"
               size="sm"
@@ -112,7 +101,7 @@ export function StaffDashboard() {
               className="shrink-0"
             >
               <RotateCw className={`h-4 w-4 ${refreshingRoles ? 'animate-spin' : ''}`} />
-              ตรวจสอบสิทธิ์ล่าสุด
+              ตรวจสอบสิทธิ์
             </Button>
           </div>
         </Alert>
@@ -121,43 +110,35 @@ export function StaffDashboard() {
       {/* Business Day Status Banner */}
       {activeBusinessDay ? (
         <Card className="overflow-hidden border-[#1E3A8A]/20 bg-gradient-to-r from-[#0F172A] to-[#1E3A8A] p-5 text-white">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
-                <CalendarClock className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-amber-300">รอบวันทำการที่เปิดใช้งานอยู่</p>
-                <p className="text-lg font-bold">
-                  เดือน{formatPeriodLabel(activeBusinessDay.year_be, activeBusinessDay.month, false)}
-                </p>
-                <p className="text-xs text-slate-200">
-                  วันที่ทำการ: {formatThaiDate(activeBusinessDay.business_date, false)}
-                  {activeBusinessDay.cremation_deaths > 0 &&
-                    ` • ค่าฌาปนกิจ ${activeBusinessDay.cremation_deaths} ศพ (${formatBaht(
-                      activeBusinessDay.cremation_deaths * activeBusinessDay.cremation_fee_per_death
-                    )} บ./คน)`}
-                </p>
-              </div>
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+              <CalendarClock className="h-6 w-6" />
             </div>
-            <div className="flex flex-wrap gap-2">
-              {isJanuary && <Badge variant="gold">เดือนมกราคม: แก้ไขยอดฝากสัจจะ & จ่ายถอนบางส่วนได้</Badge>}
-              {isDecember && <Badge variant="gold">เดือนธันวาคม: เปิดรับแจ้งถอนเงินบางส่วน</Badge>}
+            <div>
+              <p className="text-xs font-medium text-amber-300">รอบวันทำการ</p>
+              <p className="text-lg font-bold">
+                เดือน{formatPeriodLabel(activeBusinessDay.year_be, activeBusinessDay.month, false)}
+              </p>
+              <p className="text-xs text-slate-200">
+                {formatThaiDate(activeBusinessDay.business_date, false)}
+                {activeBusinessDay.cremation_deaths > 0 &&
+                  ` • ฌาปนกิจ ${activeBusinessDay.cremation_deaths} ศพ (${formatBaht(
+                    activeBusinessDay.cremation_deaths * activeBusinessDay.cremation_fee_per_death
+                  )} บ./คน)`}
+              </p>
             </div>
           </div>
         </Card>
       ) : (
-        <Alert variant="warning" title="ยังไม่มีรอบวันทำการที่เปิดอยู่">
-          ระบบยังปิดรอบวันทำการอยู่ จึงไม่สามารถบันทึกรับชำระหรือรับฝากใหม่ได้จนกว่า <strong>DevManager</strong> จะเปิดรอบใหม่
-        </Alert>
+        <Alert variant="warning">ยังไม่มีรอบวันทำการที่เปิดอยู่</Alert>
       )}
 
       {myOverdueContracts.length > 0 && (
-        <Alert variant="error" title={`พบสัญญาค้างชำระดอกเบี้ยสะสม ${myOverdueContracts.length} สัญญา`}>
+        <Alert variant="error">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span>มีสัญญาในความดูแลของคุณค้างดอกเบี้ยตั้งแต่ 2 เดือนขึ้นไป</span>
+            <span className="font-semibold">สัญญาค้างชำระดอกเบี้ย {myOverdueContracts.length} สัญญา</span>
             <Link to="/payments" className="inline-flex items-center gap-1 font-semibold underline">
-              ไปหน้ารับชำระทันที <ArrowRight className="h-4 w-4" />
+              ไปหน้ารับชำระ <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </Alert>
@@ -168,16 +149,16 @@ export function StaffDashboard() {
         {isLoanOfficer && (
           <>
             <StatCard
-              label="สัญญาในความดูแล (Index พร้อมใช้)"
+              label="สัญญาในความดูแล"
               value={`${myActiveContractsCount} สัญญา`}
-              hint={`ครอบคลุม ${myContractIndexByMemberNo.size} สมาชิก`}
+              hint={`${myContractIndexByMemberNo.size} สมาชิก`}
               icon={<Banknote className="h-5 w-5" />}
               tone="navy"
             />
             <StatCard
-              label="ยอดหนี้คงเหลือที่ดูแล"
+              label="ยอดหนี้คงเหลือ"
               value={`${formatBaht(myTotalDebt)} ฿`}
-              hint={`รอรับชำระดอกเบี้ย ${myDueContracts.length} สัญญา`}
+              hint={`รอรับชำระ ${myDueContracts.length} สัญญา`}
               icon={<AlertTriangle className="h-5 w-5" />}
               tone={myOverdueContracts.length > 0 ? 'red' : 'gold'}
             />
@@ -186,14 +167,13 @@ export function StaffDashboard() {
         {isSavingsOfficer && (
           <>
             <StatCard
-              label="สมาชิกฝ่ายสัจจะที่คุณดูแล"
+              label="สมาชิกฝ่ายสัจจะ"
               value={`${mySavingsCount} คน`}
-              hint="รับฝากคนเดิมทุกเดือน"
               icon={<Users className="h-5 w-5" />}
               tone="blue"
             />
             <StatCard
-              label="ยอดเงินฝากสัจจะรวมในความดูแล"
+              label="เงินฝากสัจจะรวม"
               value={`${formatBaht(mySavingsTotal)} ฿`}
               hint={`${formatBaht(Math.floor(mySavingsTotal / 10))} หุ้น`}
               icon={<PiggyBank className="h-5 w-5" />}
@@ -205,7 +185,6 @@ export function StaffDashboard() {
           <StatCard
             label="คำขอสินเชื่อรออนุมัติ"
             value={`${pendingLoanReqs} รายการ`}
-            hint="รอประธานพิจารณา"
             icon={<FileCheck2 className="h-5 w-5" />}
             tone="gold"
           />
@@ -222,7 +201,6 @@ export function StaffDashboard() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-[#0F172A]">จัดการระบบ (DevManager)</p>
-                <p className="text-xs text-[#64748B]">เปิด/ปิดรอบวันทำการ, ฌาปนกิจ, สร้างบัญชี & กำหนดบทบาท, อนุมัติ Void, นำเข้า CSV</p>
               </div>
               <ArrowRight className="h-4 w-4 text-[#A16207]" />
             </Card>
@@ -236,7 +214,6 @@ export function StaffDashboard() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-[#0F172A]">แดชบอร์ดผู้บริหาร</p>
-                <p className="text-xs text-[#64748B]">ภาพรวมกราฟการเงินของกลุ่ม & อนุมัติคำขอ</p>
               </div>
               <ArrowRight className="h-4 w-4 text-[#1E3A8A]" />
             </Card>
@@ -250,7 +227,6 @@ export function StaffDashboard() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-[#0F172A]">รับชำระเงินกู้</p>
-                <p className="text-xs text-[#64748B]">ค้นหาจาก Index เลขสมาชิก พร้อมแจ้งเตือนค้างชำระอัตโนมัติ</p>
               </div>
               <ArrowRight className="h-4 w-4 text-[#64748B]" />
             </Card>
@@ -264,7 +240,6 @@ export function StaffDashboard() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-[#0F172A]">รับฝากสัจจะ & ฌาปนกิจ</p>
-                <p className="text-xs text-[#64748B]">10 บ. = 1 หุ้น • ฌาปนกิจ 50 บ./ศพ • ถอนบางส่วน</p>
               </div>
               <ArrowRight className="h-4 w-4 text-[#64748B]" />
             </Card>
@@ -277,8 +252,7 @@ export function StaffDashboard() {
                 <FileCheck2 className="h-6 w-6" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-[#0F172A]">สร้างคำขอสินเชื่อ & โอนสัญญา</p>
-                <p className="text-xs text-[#64748B]">ดูสรุปสัจจะ หนี้คงเหลือ และภาระค้ำประกันทันที</p>
+                <p className="font-bold text-[#0F172A]">คำขอสินเชื่อ & โอนสัญญา</p>
               </div>
               <ArrowRight className="h-4 w-4 text-[#64748B]" />
             </Card>
@@ -291,7 +265,6 @@ export function StaffDashboard() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-bold text-[#0F172A]">ทะเบียนสมาชิก</p>
-              <p className="text-xs text-[#64748B]">ค้นหา แก้ไขข้อมูล และตรวจสอบสถานะการลาออก</p>
             </div>
             <ArrowRight className="h-4 w-4 text-[#64748B]" />
           </Card>
@@ -302,8 +275,7 @@ export function StaffDashboard() {
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-[#0F172A]">ตรวจสอบผู้ค้ำประกัน</p>
-              <p className="text-xs text-[#64748B]">เช็กภาระค้ำประกันเต็มยอดก่อนลาออกหรือกู้เพิ่ม</p>
+              <p className="font-bold text-[#0F172A]">ผู้ค้ำประกัน</p>
             </div>
             <ArrowRight className="h-4 w-4 text-[#64748B]" />
           </Card>
