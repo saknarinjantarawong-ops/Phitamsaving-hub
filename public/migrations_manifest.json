@@ -13,5 +13,10 @@
     "id": "0007_create_staff_user_rpc",
     "title": "ระบบสร้างบัญชีเจ้าหน้าที่และตั้งรหัสผ่านผ่านฐานข้อมูลโดยตรง (ไม่ต้องพึ่ง Edge Function)",
     "file": "0007_create_staff_user_rpc.sql"
+  },
+  {
+    "id": "0008_force_first_login_password_change",
+    "title": "ระบบบังคับเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก และห้ามตั้งรหัสใหม่ซ้ำรหัสเดิม",
+    "file": "0008_force_first_login_password_change.sql"
   }
 ]

@@ -135,11 +135,16 @@ export function DevManagerPage() {
     }
 
     setSubmitting(true)
+
+    // Ensure latest migration (0008: force first-login password change & non-duplicate rule) is installed first
+    const installRes = await ensureStaffUserRpcInstalled()
+    if (installRes.ok && installRes.newlyInstalled) {
+      await sleep(650)
+    }
+
     let rpcRes = await supabase.rpc('dev_create_staff_user', rpcArgs)
 
-    // Auto-install 0007_create_staff_user_rpc via 1-Click Auto Updater engine if missing
     if (rpcRes.error && isMissingFnError(rpcRes.error)) {
-      const installRes = await ensureStaffUserRpcInstalled()
       if (installRes.ok) {
         for (let attempt = 0; attempt < 4; attempt++) {
           await sleep(650)
@@ -173,7 +178,10 @@ export function DevManagerPage() {
           })
           return
         }
-        setFeedback({ type: 'success', text: `สร้างบัญชี ${cleanEmail} สำเร็จ` })
+        setFeedback({
+          type: 'success',
+          text: `สร้างบัญชี ${cleanEmail} สำเร็จ (ระบบจะบังคับเปลี่ยนรหัสผ่านใหม่ทันทีเมื่อล็อกอินครั้งแรก)`,
+        })
         setStaffEmail('')
         setStaffPassword('')
         setStaffName('')
@@ -197,7 +205,10 @@ export function DevManagerPage() {
       return
     }
 
-    setFeedback({ type: 'success', text: `สร้างบัญชี ${cleanEmail} สำเร็จ พร้อมเข้าสู่ระบบได้ทันที` })
+    setFeedback({
+      type: 'success',
+      text: `สร้างบัญชี ${cleanEmail} สำเร็จ • เมื่อผู้ใช้ล็อกอินครั้งแรก ระบบจะบังคับให้ตั้งรหัสผ่านใหม่ทันที`,
+    })
     setStaffEmail('')
     setStaffPassword('')
     setStaffName('')
@@ -210,7 +221,7 @@ export function DevManagerPage() {
 
   const handleResetStaffPassword = async (profile: Profile) => {
     const newPassword = window.prompt(
-      `ตั้งรหัสผ่านใหม่สำหรับ ${profile.prefix}${profile.full_name} (${profile.email})\n(อย่างน้อย 6 ตัวอักษร):`
+      `ตั้งรหัสผ่านเริ่มต้นใหม่สำหรับ ${profile.prefix}${profile.full_name} (${profile.email})\n(อย่างน้อย 6 ตัวอักษร • ผู้ใช้จะต้องเปลี่ยนรหัสผ่านใหม่เมื่อล็อกอินครั้งถัดไป):`
     )
     if (newPassword === null) return
     if (newPassword.length < 6) {
@@ -220,22 +231,25 @@ export function DevManagerPage() {
 
     setSubmitting(true)
     setFeedback(null)
+
+    const installRes = await ensureStaffUserRpcInstalled()
+    if (installRes.ok && installRes.newlyInstalled) {
+      await sleep(650)
+    }
+
     let res = await supabase.rpc('dev_reset_staff_password', {
       p_user_id: profile.id,
       p_new_password: newPassword,
     })
 
-    if (res.error && isMissingFnError(res.error)) {
-      const installRes = await ensureStaffUserRpcInstalled()
-      if (installRes.ok) {
-        for (let attempt = 0; attempt < 4; attempt++) {
-          await sleep(650)
-          res = await supabase.rpc('dev_reset_staff_password', {
-            p_user_id: profile.id,
-            p_new_password: newPassword,
-          })
-          if (!res.error || !isMissingFnError(res.error)) break
-        }
+    if (res.error && isMissingFnError(res.error) && installRes.ok) {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await sleep(650)
+        res = await supabase.rpc('dev_reset_staff_password', {
+          p_user_id: profile.id,
+          p_new_password: newPassword,
+        })
+        if (!res.error || !isMissingFnError(res.error)) break
       }
     }
 
@@ -246,8 +260,9 @@ export function DevManagerPage() {
     }
     setFeedback({
       type: 'success',
-      text: `เปลี่ยนรหัสผ่านของ ${profile.prefix}${profile.full_name} (${profile.email}) เรียบร้อยแล้ว`,
+      text: `ตั้งรหัสผ่านเริ่มต้นใหม่ของ ${profile.prefix}${profile.full_name} (${profile.email}) เรียบร้อยแล้ว`,
     })
+    loadAll()
   }
 
   const toggleUserRole = async (userId: string, role: AppRole, hasIt: boolean) => {
@@ -524,7 +539,10 @@ export function DevManagerPage() {
       {tab === 'users' && (
         <div className="space-y-5">
           <Card className="p-5">
-            <h2 className="mb-3 text-base font-bold text-[#0F172A]">สร้างบัญชีเจ้าหน้าที่ / ผู้บริหาร (ปิดสมัครเองหน้าเว็บ)</h2>
+            <h2 className="mb-2 text-base font-bold text-[#0F172A]">สร้างบัญชีเจ้าหน้าที่ / ผู้บริหาร (ปิดสมัครเองหน้าเว็บ)</h2>
+            <Alert variant="info" className="mb-3.5">
+              บัญชีที่เพิ่มใหม่ทุกบัญชี หลังล็อกอินครั้งแรก ระบบจะ<strong>บังคับให้ตั้งรหัสผ่านส่วนตัวใหม่ทันที</strong> และรหัสผ่านใหม่ต้อง<strong>ไม่ซ้ำกับรหัสผ่านเริ่มต้น</strong>
+            </Alert>
             <form onSubmit={handleCreateStaff} className="space-y-3.5">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <InputField label="อีเมล *" type="email" value={staffEmail} onChange={(e) => setStaffEmail(e.target.value)} required />
@@ -573,10 +591,15 @@ export function DevManagerPage() {
                 return (
                   <div key={p.id} className="rounded-xl border border-[#E2E8F0] p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-bold text-[#0F172A]">
-                        {p.prefix}{p.full_name}{' '}
-                        <span className="text-xs font-normal text-[#64748B]">({p.email})</span>
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-bold text-[#0F172A]">
+                          {p.prefix}{p.full_name}{' '}
+                          <span className="text-xs font-normal text-[#64748B]">({p.email})</span>
+                        </p>
+                        {p.must_change_password && (
+                          <Badge variant="gold">รอเปลี่ยนรหัสครั้งแรก</Badge>
+                        )}
+                      </div>
                       <button
                         type="button"
                         onClick={() => handleResetStaffPassword(p)}

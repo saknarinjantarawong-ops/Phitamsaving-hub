@@ -15,6 +15,7 @@ import { GuarantorsPage } from './pages/GuarantorsPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { DevManagerPage } from './pages/DevManagerPage'
+import { ForcePasswordChangePage } from './pages/ForcePasswordChangePage'
 
 function ProtectedRoute({
   allowed,
@@ -31,6 +32,7 @@ function AppRoutes() {
   const {
     user,
     loading,
+    mustChangePassword,
     isExecutive,
     isDevManager,
     isLoanOfficer,
@@ -47,6 +49,8 @@ function AppRoutes() {
   }
 
   if (!user) return <LoginPage />
+
+  if (mustChangePassword) return <ForcePasswordChangePage />
 
   return (
     <AppShell>

@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
       email,
       password,
       email_confirm: true,
-      user_metadata: { prefix, full_name, nickname, phone },
+      user_metadata: { prefix, full_name, nickname, phone, must_change_password: true },
     })
 
     if (createErr || !created.user) {
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
 
     const userId = created.user.id
 
-    // Ensure profile details match
+    // Ensure profile details match and force password change on first login
     await adminClient.from('profiles').upsert({
       id: userId,
       email,
@@ -97,6 +97,7 @@ Deno.serve(async (req) => {
       nickname,
       phone,
       is_active: true,
+      must_change_password: true,
     })
 
     // Assign multiple roles

@@ -37,8 +37,10 @@ interface AuthContextValue {
   isSavingsOfficer: boolean
   isCreditOfficer: boolean
   isMemberManager: boolean
+  mustChangePassword: boolean
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
+  changeMyPassword: (newPassword: string) => Promise<{ error: string | null }>
   refreshProfile: () => Promise<void>
   refreshUserData: () => Promise<void>
   refreshActiveBusinessDay: () => Promise<void>
@@ -68,6 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const userRef = useRef<User | null>(null)
   const rolesRef = useRef<AppRole[]>([])
   const lastFocusRefreshRef = useRef<number>(0)
+  const lastSignInPasswordRef = useRef<string | null>(null)
 
   useEffect(() => {
     userRef.current = user
@@ -343,12 +346,78 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             : error.message,
       }
     }
+    lastSignInPasswordRef.current = password
     return { error: null }
   }, [])
 
   const signOut = useCallback(async () => {
+    lastSignInPasswordRef.current = null
     await supabase.auth.signOut()
   }, [])
+
+  const changeMyPassword = useCallback(
+    async (newPassword: string): Promise<{ error: string | null }> => {
+      if (newPassword.length < 6) {
+        return { error: 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 6 ตัวอักษร' }
+      }
+
+      if (
+        lastSignInPasswordRef.current !== null &&
+        newPassword === lastSignInPasswordRef.current
+      ) {
+        return {
+          error: 'รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม กรุณาตั้งรหัสผ่านใหม่ที่แตกต่างจากเดิม',
+        }
+      }
+
+      const { error: rpcErr } = await supabase.rpc('change_my_password', {
+        p_new_password: newPassword,
+      })
+
+      if (rpcErr) {
+        const isMissingRpc =
+          rpcErr.code === 'PGRST202' ||
+          rpcErr.code === '42883' ||
+          rpcErr.message?.includes('Could not find the function')
+
+        if (!isMissingRpc) {
+          return { error: rpcErr.message }
+        }
+
+        // Fallback if migration 0008 has not been installed on database yet
+        const { error: authErr } = await supabase.auth.updateUser({
+          password: newPassword,
+          data: { must_change_password: false },
+        })
+        if (authErr) {
+          const msg = authErr.message || ''
+          if (
+            msg.toLowerCase().includes('different from the old password') ||
+            (authErr as { code?: string }).code === 'same_password'
+          ) {
+            return {
+              error:
+                'รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม กรุณาตั้งรหัสผ่านใหม่ที่แตกต่างจากเดิม',
+            }
+          }
+          return { error: msg }
+        }
+
+        if (userRef.current) {
+          await supabase
+            .from('profiles')
+            .update({ must_change_password: false, updated_at: new Date().toISOString() })
+            .eq('id', userRef.current.id)
+        }
+      }
+
+      lastSignInPasswordRef.current = null
+      await supabase.auth.refreshSession().catch(() => {})
+      await refreshUserData()
+      return { error: null }
+    },
+    [refreshUserData]
+  )
 
   const refreshProfile = useCallback(async () => {
     await refreshUserData()
@@ -356,6 +425,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const hasRole = useCallback((role: AppRole) => roles.includes(role), [roles])
   const hasAnyRole = useCallback((target: AppRole[]) => target.some((r) => roles.includes(r)), [roles])
+
+  const mustChangePassword = Boolean(
+    user &&
+      (typeof profile?.must_change_password === 'boolean'
+        ? profile.must_change_password
+        : user.user_metadata?.must_change_password === true)
+  )
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -382,8 +458,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isSavingsOfficer: hasRole('savings') || hasRole('dev_manager'),
       isCreditOfficer: hasRole('credit') || hasRole('dev_manager'),
       isMemberManager: hasAnyRole(MEMBER_MANAGER_ROLES),
+      mustChangePassword,
       signIn,
       signOut,
+      changeMyPassword,
       refreshProfile,
       refreshUserData,
       refreshActiveBusinessDay,
@@ -406,8 +484,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       myIndexLoaded,
       hasRole,
       hasAnyRole,
+      mustChangePassword,
       signIn,
       signOut,
+      changeMyPassword,
       refreshProfile,
       refreshUserData,
       refreshActiveBusinessDay,

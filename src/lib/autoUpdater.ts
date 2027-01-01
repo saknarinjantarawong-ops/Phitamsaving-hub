@@ -27,21 +27,54 @@ export const isMissingFnError = (err: { code?: string; message?: string } | null
         err.message?.includes('Could not find the function'))
   )
 
-export async function ensureStaffUserRpcInstalled(): Promise<{ ok: boolean; error: string | null }> {
-  const res = await fetch(`${import.meta.env.BASE_URL}0007_create_staff_user_rpc.sql?v=${Date.now()}`)
+const STAFF_PASSWORD_MIGRATION_ID = '0008_force_first_login_password_change'
+const STAFF_PASSWORD_MIGRATION_FILE = '0008_force_first_login_password_change.sql'
+const STAFF_PASSWORD_MIGRATION_TITLE =
+  'ระบบบังคับเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก และห้ามตั้งรหัสใหม่ซ้ำรหัสเดิม'
+
+let staffRpcVerifiedInMemory = false
+
+export async function ensureStaffUserRpcInstalled(): Promise<{
+  ok: boolean
+  newlyInstalled: boolean
+  error: string | null
+}> {
+  if (staffRpcVerifiedInMemory) {
+    return { ok: true, newlyInstalled: false, error: null }
+  }
+
+  const appliedRes = await supabase.rpc('dev_get_applied_migrations')
+  if (!appliedRes.error && Array.isArray(appliedRes.data)) {
+    const alreadyHas0008 = (appliedRes.data as AppliedMigration[]).some(
+      (m) => m.id === STAFF_PASSWORD_MIGRATION_ID
+    )
+    if (alreadyHas0008) {
+      staffRpcVerifiedInMemory = true
+      return { ok: true, newlyInstalled: false, error: null }
+    }
+  }
+
+  const res = await fetch(
+    `${import.meta.env.BASE_URL}${STAFF_PASSWORD_MIGRATION_FILE}?v=${Date.now()}`
+  )
   if (!res.ok) {
-    return { ok: false, error: `โหลดไฟล์ 0007_create_staff_user_rpc.sql ไม่สำเร็จ (HTTP ${res.status})` }
+    return {
+      ok: false,
+      newlyInstalled: false,
+      error: `โหลดไฟล์ ${STAFF_PASSWORD_MIGRATION_FILE} ไม่สำเร็จ (HTTP ${res.status})`,
+    }
   }
   const sql = await res.text()
   const { error } = await supabase.rpc('dev_apply_migration', {
-    p_id: '0007_create_staff_user_rpc',
-    p_title: 'ระบบสร้างบัญชีเจ้าหน้าที่และตั้งรหัสผ่านผ่านฐานข้อมูลโดยตรง (ไม่ต้องพึ่ง Edge Function)',
+    p_id: STAFF_PASSWORD_MIGRATION_ID,
+    p_title: STAFF_PASSWORD_MIGRATION_TITLE,
     p_sql: sql,
   })
   if (error) {
-    return { ok: false, error: error.message }
+    return { ok: false, newlyInstalled: false, error: error.message }
   }
-  return { ok: true, error: null }
+  staffRpcVerifiedInMemory = true
+  return { ok: true, newlyInstalled: true, error: null }
 }
 
 export async function checkAutoUpdaterStatus(): Promise<AutoUpdaterStatus> {

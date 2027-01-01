@@ -6,7 +6,7 @@ import { ROLE_LABELS } from '../types/database'
 import { Alert, Badge, Button, Card, InputField, PageHeader } from '../components/ui'
 
 export function ProfilePage() {
-  const { user, profile, roles, refreshProfile } = useAuth()
+  const { user, profile, roles, refreshProfile, changeMyPassword } = useAuth()
   const [prefix, setPrefix] = useState(profile?.prefix ?? '')
   const [fullName, setFullName] = useState(profile?.full_name ?? '')
   const [nickname, setNickname] = useState(profile?.nickname ?? '')
@@ -16,6 +16,7 @@ export function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [changingPw, setChangingPw] = useState(false)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -80,8 +81,10 @@ export function ProfilePage() {
       setFeedback({ type: 'error', text: 'รหัสผ่านทั้งสองช่องไม่ตรงกัน' })
       return
     }
-    const { error } = await supabase.auth.updateUser({ password: newPassword })
-    if (error) setFeedback({ type: 'error', text: error.message })
+    setChangingPw(true)
+    const { error } = await changeMyPassword(newPassword)
+    setChangingPw(false)
+    if (error) setFeedback({ type: 'error', text: error })
     else {
       setNewPassword('')
       setConfirmPassword('')
@@ -165,9 +168,25 @@ export function ProfilePage() {
             เปลี่ยนรหัสผ่าน
           </h2>
           <form onSubmit={handleChangePassword} className="space-y-3">
-            <InputField label="รหัสผ่านใหม่" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
-            <InputField label="ยืนยันรหัสผ่านใหม่" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
-            <Button type="submit" variant="secondary" className="w-full">บันทึกรหัสผ่านใหม่</Button>
+            <InputField
+              label="รหัสผ่านใหม่ (ต้องไม่ซ้ำกับรหัสเดิม)"
+              type="password"
+              minLength={6}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+            />
+            <InputField
+              label="ยืนยันรหัสผ่านใหม่"
+              type="password"
+              minLength={6}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
+            <Button type="submit" variant="secondary" className="w-full" disabled={changingPw}>
+              {changingPw ? 'กำลังบันทึกรหัสผ่าน...' : 'บันทึกรหัสผ่านใหม่'}
+            </Button>
           </form>
         </Card>
       </div>
