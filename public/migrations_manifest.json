@@ -23,5 +23,10 @@
     "id": "0009_savings_pos_and_hundreds_rule",
     "title": "ระบบ POS ฝ่ายสัจจะ & ฌาปนกิจ (กฎฝากหลักร้อย, บิลคู่ Atomic Bundle, ปรับยอด ม.ค. และ Void ย้อนคืนครบชุด)",
     "file": "0009_savings_pos_and_hundreds_rule.sql"
+  },
+  {
+    "id": "0010_credit_policy_and_refinance",
+    "title": "ระเบียบสินเชื่อใหม่ (ปิดปล่อยกู้ทุเรียน-ยางพาราใหม่, โควตาสามัญ/ฉุกเฉิน, อนุมัติพิเศษผู้ค้ำ 2 คน, หลักทรัพย์ฉุกเฉิน และรีไฟแนนซ์ปิดสัญญาสามัญเดิมอัตโนมัติ)",
+    "file": "0010_credit_policy_and_refinance.sql"
   }
 ]

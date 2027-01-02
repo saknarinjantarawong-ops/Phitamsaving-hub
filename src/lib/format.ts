@@ -121,6 +121,25 @@ export function loanTypeLabel(code: string): string {
   }
 }
 
+export function collateralTypeLabel(code: string | null | undefined): string {
+  switch (code) {
+    case 'savings_book':
+      return 'สมุดเงินฝากสัจจะ'
+    case 'guarantors_special':
+      return 'อนุมัติพิเศษ + ผู้ค้ำ 2 คน'
+    case 'land_title':
+      return 'โฉนดที่ดิน'
+    case 'ns3':
+      return 'น.ส.3 / น.ส.3 ก.'
+    case 'vehicle_book':
+      return 'เล่มทะเบียนรถ'
+    case 'other':
+      return 'อื่น ๆ'
+    default:
+      return code ? code : '-'
+  }
+}
+
 export function voidTableLabel(table: string): string {
   switch (table) {
     case 'loan_payments':

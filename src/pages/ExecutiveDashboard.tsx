@@ -13,13 +13,17 @@ import {
   YAxis,
 } from 'recharts'
 import {
+  ArrowRightLeft,
   Banknote,
   CheckCircle2,
   Coins,
   FileCheck2,
   HeartHandshake,
+  Landmark,
   PiggyBank,
   RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
   Users,
   XCircle,
 } from 'lucide-react'
@@ -27,6 +31,7 @@ import { fetchAllMembers, supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useFeedbackModal } from '../contexts/FeedbackModalContext'
 import {
+  collateralTypeLabel,
   formatBaht,
   formatBahtUnit,
   formatContractNo,
@@ -34,6 +39,7 @@ import {
 } from '../lib/format'
 import type {
   Contract,
+  GuarantorLiability,
   LoanPayment,
   LoanRequest,
   Member,
@@ -63,6 +69,8 @@ export function ExecutiveDashboard() {
   const [payments, setPayments] = useState<LoanPayment[]>([])
   const [savingsTx, setSavingsTx] = useState<SavingsTransaction[]>([])
   const [pendingLoans, setPendingLoans] = useState<(LoanRequest & { member?: Member })[]>([])
+  const [guarantorLiabilityMap, setGuarantorLiabilityMap] = useState<Map<string, number>>(new Map())
+  const [contractNoMap, setContractNoMap] = useState<Map<string, string>>(new Map())
   const [pendingWithdrawals, setPendingWithdrawals] = useState<
     (PartialWithdrawalRequest & { member?: Member })[]
   >([])
@@ -93,11 +101,58 @@ export function ExecutiveDashboard() {
         .eq('status', 'pending')
         .order('created_at', { ascending: false }),
     ])
+    const activeContractList = (cRes.data ?? []) as Contract[]
+    const pendingLoanList = (lrRes.data ?? []) as (LoanRequest & { member?: Member })[]
+
+    const cMap = new Map<string, string>()
+    for (const c of activeContractList) {
+      cMap.set(c.id, c.contract_no)
+    }
+
+    const missingRefiIds = Array.from(
+      new Set(
+        pendingLoanList
+          .map((r) => r.refinance_contract_id)
+          .filter((id): id is string => Boolean(id) && !cMap.has(id as string))
+      )
+    )
+    if (missingRefiIds.length > 0) {
+      const { data: refiContracts } = await supabase
+        .from('contracts')
+        .select('id, contract_no')
+        .in('id', missingRefiIds)
+      for (const rc of (refiContracts ?? []) as { id: string; contract_no: string }[]) {
+        cMap.set(rc.id, rc.contract_no)
+      }
+    }
+
+    const allGuarantorIds = Array.from(
+      new Set(pendingLoanList.flatMap((r) => r.guarantor_member_ids ?? []).filter(Boolean))
+    )
+    const gMap = new Map<string, number>()
+    if (allGuarantorIds.length > 0) {
+      const { data: glRows } = await supabase
+        .from('v_guarantor_liabilities')
+        .select('guarantor_member_id, effective_liability')
+        .in('guarantor_member_id', allGuarantorIds)
+      for (const gl of (glRows ?? []) as Pick<
+        GuarantorLiability,
+        'guarantor_member_id' | 'effective_liability'
+      >[]) {
+        gMap.set(
+          gl.guarantor_member_id,
+          (gMap.get(gl.guarantor_member_id) ?? 0) + Number(gl.effective_liability || 0)
+        )
+      }
+    }
+
     setMembers(allMembers)
-    setContracts((cRes.data ?? []) as Contract[])
+    setContracts(activeContractList)
     setPayments((pRes.data ?? []) as LoanPayment[])
     setSavingsTx((sRes.data ?? []) as SavingsTransaction[])
-    setPendingLoans((lrRes.data ?? []) as (LoanRequest & { member?: Member })[])
+    setPendingLoans(pendingLoanList)
+    setGuarantorLiabilityMap(gMap)
+    setContractNoMap(cMap)
     setPendingWithdrawals(
       (pwRes.data ?? []) as (PartialWithdrawalRequest & { member?: Member })[]
     )
@@ -308,79 +363,220 @@ export function ExecutiveDashboard() {
           </p>
         ) : (
           <div className="space-y-3">
-            {pendingLoans.map((req) => (
-              <div
-                key={req.id}
-                className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-slate-50/50 p-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#1E3A8A]">{req.request_no}</span>
-                    <Badge variant="blue">{loanTypeLabel(req.loan_type_code)}</Badge>
-                    <span className="text-sm font-bold text-[#0F172A]">
-                      สมาชิก #{req.member?.member_no} {req.member?.prefix}{req.member?.full_name}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#475569] tabular-nums">
-                    <span>ขอกู้: <strong className="text-[#0F172A]">{formatBahtUnit(req.requested_amount)}</strong></span>
-                    <span>สัจจะ: <strong>{formatBahtUnit(req.snapshot_savings)}</strong></span>
-                    <span>หนี้เดิม ({req.snapshot_active_contracts} สัญญา): <strong>{formatBahtUnit(req.snapshot_active_debt)}</strong></span>
-                    <span>ภาระค้ำ: <strong>{formatBahtUnit(req.snapshot_guarantee_liability)}</strong></span>
-                  </div>
-                  {req.purpose && <p className="text-xs text-[#64748B]">วัตถุประสงค์: {req.purpose}</p>}
-                </div>
+            {pendingLoans.map((req) => {
+              const oldContractNo = req.refinance_contract_id
+                ? contractNoMap.get(req.refinance_contract_id) ?? '-'
+                : null
+              const payoffPrincipal = Number(req.refinance_payoff_principal || 0)
+              const payoffInterest = Number(req.refinance_payoff_interest || 0)
+              const netDisbursement =
+                req.net_disbursement_amount != null
+                  ? Number(req.net_disbursement_amount)
+                  : Number(req.requested_amount) - payoffPrincipal - payoffInterest
 
-                {isPresident && (
-                  <div className="flex shrink-0 flex-wrap gap-2">
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      onClick={() =>
-                        setReviewModal({
-                          type: 'loan',
-                          id: req.id,
-                          title: `อนุมัติคำขอ ${req.request_no} (${formatBahtUnit(req.requested_amount)})`,
-                          decision: 'approved',
-                        })
-                      }
-                    >
-                      <CheckCircle2 className="h-4 w-4" />
-                      อนุมัติ
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        setReviewModal({
-                          type: 'loan',
-                          id: req.id,
-                          title: `ตีกลับคำขอ ${req.request_no}`,
-                          decision: 'returned',
-                        })
-                      }
-                    >
-                      <RotateCcw className="h-4 w-4" />
-                      ตีกลับ
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={() =>
-                        setReviewModal({
-                          type: 'loan',
-                          id: req.id,
-                          title: `ปฏิเสธคำขอ ${req.request_no}`,
-                          decision: 'rejected',
-                        })
-                      }
-                    >
-                      <XCircle className="h-4 w-4" />
-                      ปฏิเสธ
-                    </Button>
+              const guarantorsInfo = (req.guarantor_member_ids ?? []).map((gid) => {
+                const gm = members.find((m) => m.id === gid)
+                const gSavings = Number(gm?.savings_balance ?? 0)
+                const gDebt = contracts
+                  .filter((c) => c.member_id === gid)
+                  .reduce((s, c) => s + Number(c.remaining_principal || 0), 0)
+                const gLiab = guarantorLiabilityMap.get(gid) ?? 0
+                const gNet = gSavings - gDebt - gLiab
+                return {
+                  id: gid,
+                  label: gm ? `#${gm.member_no} ${gm.prefix}${gm.full_name}` : gid,
+                  netSavings: gNet,
+                }
+              })
+
+              const isGeneralSelfCovered =
+                req.loan_type_code === 'general' && !req.requires_special_approval
+
+              return (
+                <div
+                  key={req.id}
+                  className="flex flex-col gap-3.5 rounded-xl border border-[#E2E8F0] bg-slate-50/50 p-4 lg:flex-row lg:items-start lg:justify-between"
+                >
+                  <div className="min-w-0 flex-1 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#1E3A8A]">
+                        {req.request_no}
+                      </span>
+                      <Badge variant="blue">{loanTypeLabel(req.loan_type_code)}</Badge>
+                      {req.requires_special_approval && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-red-300 bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                          <ShieldAlert className="h-3.5 w-3.5" />
+                          ขออนุมัติพิเศษ (เกินสัจจะ)
+                        </span>
+                      )}
+                      {isGeneralSelfCovered && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                          สมุดสัจจะค้ำประกัน
+                        </span>
+                      )}
+                      <span className="text-sm font-bold text-[#0F172A]">
+                        สมาชิก #{req.member?.member_no} {req.member?.prefix}
+                        {req.member?.full_name}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#475569] tabular-nums">
+                      <span>
+                        ขอกู้:{' '}
+                        <strong className="text-[#0F172A]">
+                          {formatBahtUnit(req.requested_amount)}
+                        </strong>
+                      </span>
+                      <span>
+                        สัจจะ: <strong>{formatBahtUnit(req.snapshot_savings)}</strong>
+                      </span>
+                      <span>
+                        หนี้เดิม ({req.snapshot_active_contracts} สัญญา):{' '}
+                        <strong>{formatBahtUnit(req.snapshot_active_debt)}</strong>
+                      </span>
+                      <span>
+                        ภาระค้ำ: <strong>{formatBahtUnit(req.snapshot_guarantee_liability)}</strong>
+                      </span>
+                    </div>
+
+                    {/* Special Approval + 2 Guarantors Net Savings */}
+                    {(req.requires_special_approval || guarantorsInfo.length > 0) && (
+                      <div className="rounded-lg border border-amber-300 bg-amber-50/90 px-3 py-2 text-xs text-amber-950 space-y-1 tabular-nums">
+                        {req.requires_special_approval && (
+                          <p className="font-bold text-red-700">
+                            เกินสัจจะสะสม +
+                            {formatBahtUnit(
+                              Math.max(0, Number(req.requested_amount) - Number(req.snapshot_savings))
+                            )}
+                          </p>
+                        )}
+                        {guarantorsInfo.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span className="font-semibold">ผู้ค้ำประกัน ({guarantorsInfo.length} คน):</span>
+                            {guarantorsInfo.map((g) => (
+                              <span
+                                key={g.id}
+                                className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 border border-amber-200 font-medium text-[#0F172A]"
+                              >
+                                {g.label}{' '}
+                                <span
+                                  className={`font-bold ${
+                                    g.netSavings < 0 ? 'text-red-600' : 'text-emerald-700'
+                                  }`}
+                                >
+                                  (สัจจะสุทธิ {formatBaht(g.netSavings)} ฿)
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Refinance Summary Box */}
+                    {req.refinance_contract_id && (
+                      <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]/90 px-3 py-2 text-xs text-[#0F172A] tabular-nums">
+                        <div className="flex flex-wrap items-center gap-2 font-bold text-[#1E3A8A]">
+                          <ArrowRightLeft className="h-3.5 w-3.5" />
+                          <span>กู้เพิ่มวงเงิน (ปิดสัญญาเดิม {oldContractNo})</span>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span>วงเงินใหม่ {formatBaht(req.requested_amount)} ฿</span>
+                          <span>− ปิดต้นเดิม {formatBaht(payoffPrincipal)} ฿</span>
+                          <span>− ดอกเบี้ยค้างเดิม {formatBaht(payoffInterest)} ฿</span>
+                          <span className="font-extrabold text-emerald-700">
+                            = ยอดจ่ายเงินสดสุทธิ {formatBahtUnit(netDisbursement)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Emergency Collateral Box */}
+                    {(req.loan_type_code === 'emergency' ||
+                      (req.collateral_type &&
+                        req.collateral_type !== 'savings_book' &&
+                        req.collateral_type !== 'guarantors_special')) && (
+                      <div className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#334155] tabular-nums">
+                        <div className="flex flex-wrap items-center gap-2 font-bold text-[#0F172A]">
+                          <Landmark className="h-3.5 w-3.5 text-[#1E3A8A]" />
+                          <span>หลักทรัพย์ค้ำประกัน: {collateralTypeLabel(req.collateral_type)}</span>
+                          {req.collateral_ref_no && (
+                            <Badge variant="neutral">เลขที่ {req.collateral_ref_no}</Badge>
+                          )}
+                          {req.collateral_estimated_value != null && (
+                            <Badge variant="blue">
+                              ประเมิน {formatBahtUnit(req.collateral_estimated_value)}
+                            </Badge>
+                          )}
+                        </div>
+                        {req.collateral_description && (
+                          <p className="mt-1 text-[#475569]">
+                            รายละเอียด: {req.collateral_description}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {req.purpose && (
+                      <p className="text-xs text-[#64748B]">วัตถุประสงค์: {req.purpose}</p>
+                    )}
                   </div>
-                )}
-              </div>
-            ))}
+
+                  {isPresident && (
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant={req.requires_special_approval ? 'gold' : 'primary'}
+                        onClick={() =>
+                          setReviewModal({
+                            type: 'loan',
+                            id: req.id,
+                            title: req.requires_special_approval
+                              ? `อนุมัติพิเศษ ${req.request_no} (${formatBahtUnit(req.requested_amount)})`
+                              : `อนุมัติคำขอ ${req.request_no} (${formatBahtUnit(req.requested_amount)})`,
+                            decision: 'approved',
+                          })
+                        }
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                        {req.requires_special_approval ? 'อนุมัติพิเศษ' : 'อนุมัติ'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          setReviewModal({
+                            type: 'loan',
+                            id: req.id,
+                            title: `ตีกลับคำขอ ${req.request_no}`,
+                            decision: 'returned',
+                          })
+                        }
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                        ตีกลับ
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        onClick={() =>
+                          setReviewModal({
+                            type: 'loan',
+                            id: req.id,
+                            title: `ปฏิเสธคำขอ ${req.request_no}`,
+                            decision: 'rejected',
+                          })
+                        }
+                      >
+                        <XCircle className="h-4 w-4" />
+                        ปฏิเสธ
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         )}
       </Card>
@@ -471,12 +667,35 @@ export function ExecutiveDashboard() {
                 activeBusinessDay && mNo
                   ? formatContractNo(mNo, activeBusinessDay.month, activeBusinessDay.year_be)
                   : null
+              const oldNo = targetReq?.refinance_contract_id
+                ? contractNoMap.get(targetReq.refinance_contract_id) ?? '-'
+                : null
+              const payoffSum =
+                Number(targetReq?.refinance_payoff_principal || 0) +
+                Number(targetReq?.refinance_payoff_interest || 0)
+              const netAmt =
+                targetReq?.net_disbursement_amount != null
+                  ? Number(targetReq.net_disbursement_amount)
+                  : Number(targetReq?.requested_amount || 0) - payoffSum
+
               return activeBusinessDay ? (
-                previewNo ? (
-                  <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-xs font-semibold text-[#0F172A]">
-                    เลขที่สัญญา: <span className="font-mono text-[#1E3A8A]">{previewNo}</span>
-                  </div>
-                ) : null
+                <div className="space-y-2 tabular-nums">
+                  {previewNo && (
+                    <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-xs font-semibold text-[#0F172A]">
+                      เลขที่สัญญาใหม่: <span className="font-mono text-[#1E3A8A]">{previewNo}</span>
+                    </div>
+                  )}
+                  {targetReq?.refinance_contract_id && (
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 space-y-1">
+                      <p className="font-bold">
+                        ปิดสัญญาเดิม {oldNo} อัตโนมัติ (หัก {formatBahtUnit(payoffSum)})
+                      </p>
+                      <p className="font-extrabold text-emerald-700">
+                        ยอดจ่ายเงินสดสุทธิ: {formatBahtUnit(netAmt)}
+                      </p>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <Alert variant="error">ยังไม่มีรอบวันทำการที่เปิดอยู่</Alert>
               )

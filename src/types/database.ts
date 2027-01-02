@@ -118,6 +118,14 @@ export interface Member {
   notes: string
 }
 
+export type CollateralType =
+  | 'savings_book'
+  | 'guarantors_special'
+  | 'land_title'
+  | 'ns3'
+  | 'vehicle_book'
+  | 'other'
+
 export interface Contract {
   id: string
   contract_no: string
@@ -133,10 +141,43 @@ export interface Contract {
   source: 'request' | 'csv_import' | 'manual'
   notes: string
   void_reason: string
+  requires_special_approval?: boolean
+  collateral_type?: CollateralType | string | null
+  collateral_ref_no?: string | null
+  collateral_description?: string | null
+  collateral_estimated_value?: number | null
+  refinance_contract_id?: string | null
+  refinance_payoff_principal?: number
+  refinance_payoff_interest?: number
+  net_disbursement_amount?: number | null
+  refinance_settled_due_ids?: string[]
   created_at: string
   member?: Member
   loan_type?: LoanType
   officer?: Profile
+}
+
+export interface ContractTransfer {
+  id: string
+  contract_id: string
+  from_officer_id: string | null
+  to_officer_id: string
+  reason: string
+  transferred_by: string
+  created_at: string
+}
+
+export interface MemberDebtSummary {
+  member_id: string
+  member_no: string
+  full_name: string
+  savings_balance: number
+  shares: number
+  status: 'active' | 'resigned' | 'deceased'
+  cremation_status: 'active' | 'forfeited' | 'exempt'
+  total_active_debt: number
+  active_contract_count: number
+  is_self_covered: boolean
 }
 
 export interface LoanInterestDue {
@@ -236,6 +277,15 @@ export interface LoanRequest {
   snapshot_active_debt: number
   snapshot_active_contracts: number
   snapshot_guarantee_liability: number
+  requires_special_approval?: boolean
+  collateral_type?: CollateralType | string | null
+  collateral_ref_no?: string | null
+  collateral_description?: string | null
+  collateral_estimated_value?: number | null
+  refinance_contract_id?: string | null
+  refinance_payoff_principal?: number
+  refinance_payoff_interest?: number
+  net_disbursement_amount?: number | null
   status: 'pending' | 'approved' | 'rejected' | 'returned'
   created_by: string
   reviewed_by: string | null
