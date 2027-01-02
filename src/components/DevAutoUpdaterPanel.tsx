@@ -42,22 +42,38 @@ export function DevAutoUpdaterPanel({
   const [bootstrapSql, setBootstrapSql] = useState('')
   const [copiedBootstrap, setCopiedBootstrap] = useState(false)
 
-  const loadStatus = useCallback(async () => {
-    setLoading(true)
+  const fetchUpdaterData = useCallback(async () => {
     const st = await checkAutoUpdaterStatus()
-    setStatus(st)
+    let sql = ''
     if (!st.engineInstalled) {
-      fetch(`${import.meta.env.BASE_URL}0005_enable_one_click_updater.sql?v=${Date.now()}`)
+      sql = await fetch(
+        `${import.meta.env.BASE_URL}0005_enable_one_click_updater.sql?v=${Date.now()}`
+      )
         .then((r) => (r.ok ? r.text() : ''))
-        .then((txt) => setBootstrapSql(txt))
-        .catch(() => {})
+        .catch(() => '')
     }
-    setLoading(false)
+    return { st, sql }
   }, [])
 
+  const loadStatus = useCallback(async () => {
+    const { st, sql } = await fetchUpdaterData()
+    setStatus(st)
+    if (sql) setBootstrapSql(sql)
+    setLoading(false)
+  }, [fetchUpdaterData])
+
   useEffect(() => {
-    loadStatus()
-  }, [loadStatus])
+    let cancelled = false
+    void fetchUpdaterData().then(({ st, sql }) => {
+      if (cancelled) return
+      setStatus(st)
+      if (sql) setBootstrapSql(sql)
+      setLoading(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [fetchUpdaterData])
 
   const handleCopyBootstrap = async () => {
     if (!bootstrapSql) return

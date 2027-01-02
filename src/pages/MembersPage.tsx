@@ -85,6 +85,12 @@ export function MembersPage() {
         setSubmitting(false)
         return
       }
+      const pledgeVal = Number(editMember.monthly_savings_pledge ?? 0)
+      if (!Number.isInteger(pledgeVal) || pledgeVal < 100 || pledgeVal % 100 !== 0) {
+        showError('ต้องลงท้ายด้วย 00')
+        setSubmitting(false)
+        return
+      }
       showLoading('กำลังเพิ่มสมาชิกใหม่...')
       const { error } = await supabase.from('members').insert({
         member_no: cleanNo,
@@ -93,7 +99,7 @@ export function MembersPage() {
         nickname: editMember.nickname?.trim() ?? '',
         phone: editMember.phone?.trim() ?? '',
         address: editMember.address?.trim() ?? '',
-        monthly_savings_pledge: Number(editMember.monthly_savings_pledge ?? 0),
+        monthly_savings_pledge: pledgeVal,
         savings_officer_id: editMember.savings_officer_id || null,
         cremation_status: editMember.cremation_status ?? 'active',
       })
@@ -258,7 +264,13 @@ export function MembersPage() {
                     {m.cremation_status === 'exempt' && <Badge variant="neutral">ยกเว้น</Badge>}
                   </td>
                   <td className="px-3 py-2.5">
-                    {m.status === 'active' ? <Badge variant="blue">สมาชิกปกติ</Badge> : <Badge variant="neutral">ลาออกแล้ว</Badge>}
+                    {m.status === 'active' ? (
+                      <Badge variant="blue">สมาชิกปกติ</Badge>
+                    ) : m.status === 'deceased' ? (
+                      <Badge variant="red">สมาชิกเสียชีวิต</Badge>
+                    ) : (
+                      <Badge variant="neutral">ลาออกแล้ว</Badge>
+                    )}
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <div className="inline-flex gap-1">
@@ -367,33 +379,64 @@ export function MembersPage() {
               value={editMember.address ?? ''}
               onChange={(e) => setEditMember({ ...editMember, address: e.target.value })}
             />
-            {isCreating && (
-              <>
-                <InputField
-                  label="ยอดฝากประจำเดือน (บาท)"
-                  type="number"
-                  step="10"
-                  min="0"
-                  value={editMember.monthly_savings_pledge ?? 0}
-                  onChange={(e) => setEditMember({ ...editMember, monthly_savings_pledge: Number(e.target.value) })}
-                />
-                <SelectField
-                  label="เจ้าหน้าที่ผู้ดูแล"
-                  value={editMember.savings_officer_id ?? ''}
-                  onChange={(e) => setEditMember({ ...editMember, savings_officer_id: e.target.value || null })}
-                >
-                  <option value="">— เลือกภายหลัง —</option>
-                  {officers.map((o) => (
-                    <option key={o.id} value={o.id}>{o.prefix}{o.full_name}</option>
-                  ))}
-                </SelectField>
-              </>
-            )}
+            {isCreating && (() => {
+              const pledgeNum = Number(editMember.monthly_savings_pledge ?? 0)
+              const pledgeInvalid =
+                !Number.isInteger(pledgeNum) || pledgeNum < 100 || pledgeNum % 100 !== 0
+              return (
+                <>
+                  <InputField
+                    label="ยอดฝากประจำเดือน (บาท)"
+                    type="number"
+                    inputMode="numeric"
+                    step={100}
+                    min={100}
+                    value={editMember.monthly_savings_pledge ?? ''}
+                    error={pledgeInvalid ? 'ต้องลงท้ายด้วย 00' : undefined}
+                    onChange={(e) =>
+                      setEditMember({
+                        ...editMember,
+                        monthly_savings_pledge:
+                          e.target.value === '' ? 0 : Number(e.target.value),
+                      })
+                    }
+                  />
+                  <SelectField
+                    label="เจ้าหน้าที่ผู้ดูแล"
+                    value={editMember.savings_officer_id ?? ''}
+                    onChange={(e) =>
+                      setEditMember({
+                        ...editMember,
+                        savings_officer_id: e.target.value || null,
+                      })
+                    }
+                  >
+                    <option value="">— เลือกภายหลัง —</option>
+                    {officers.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.prefix}
+                        {o.full_name}
+                      </option>
+                    ))}
+                  </SelectField>
+                </>
+              )
+            })()}
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setEditMember(null)}>
                 ยกเลิก
               </Button>
-              <Button type="submit" variant="primary" disabled={submitting}>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={
+                  submitting ||
+                  (isCreating &&
+                    (!Number.isInteger(Number(editMember.monthly_savings_pledge ?? 0)) ||
+                      Number(editMember.monthly_savings_pledge ?? 0) < 100 ||
+                      Number(editMember.monthly_savings_pledge ?? 0) % 100 !== 0))
+                }
+              >
                 {submitting ? 'กำลังบันทึก...' : 'บันทึกข้อมูล'}
               </Button>
             </div>

@@ -112,7 +112,7 @@ export interface Member {
   cremation_status: 'active' | 'forfeited' | 'exempt'
   cremation_forfeited_at: string | null
   cremation_forfeit_reason: string
-  status: 'active' | 'resigned'
+  status: 'active' | 'resigned' | 'deceased'
   joined_date: string
   resigned_at: string | null
   notes: string
@@ -182,6 +182,10 @@ export interface SavingsTransaction {
   status: 'active' | 'voided'
   notes: string
   void_reason: string
+  bundle_id?: string | null
+  receipt_no?: string | null
+  previous_monthly_pledge?: number | null
+  new_monthly_pledge?: number | null
   created_at: string
 }
 
@@ -191,12 +195,32 @@ export interface CremationPayment {
   business_day_id: string
   officer_id: string | null
   deaths_count: number
+  fee_per_death_snapshot?: number | null
   amount: number
   payment_date: string
   status: 'active' | 'voided'
   notes: string
   void_reason: string
+  bundle_id?: string | null
+  receipt_no?: string | null
   created_at: string
+}
+
+export interface SavingsPosBundleResult {
+  receipt_no: string
+  bundle_id: string
+  savings_tx_id: string
+  cremation_payment_id: string | null
+  savings_amount: number
+  cremation_amount: number
+  cremation_deaths: number
+  cremation_fee_per_death: number
+  total_amount: number
+  new_savings_balance: number
+  new_shares: number
+  previous_monthly_pledge: number
+  new_monthly_pledge: number
+  pledge_changed: boolean
 }
 
 export interface LoanRequest {
